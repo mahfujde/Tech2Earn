@@ -1,0 +1,219 @@
+/* Tech2Earn v3.0 — Custom CSS (layered on Tailwind) */
+
+/* ===== Base ===== */
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+
+/* ===== Apple-Style Navigation ===== */
+.apple-nav {
+    background: rgba(29, 29, 31, 0.72);
+    backdrop-filter: saturate(180%) blur(20px);
+    -webkit-backdrop-filter: saturate(180%) blur(20px);
+}
+.nav-link {
+    @apply px-3 py-1 text-xs tracking-wide transition-all duration-200;
+    color: rgba(245, 245, 247, 0.8);
+    position: relative;
+}
+.nav-link:hover {
+    color: #f5f5f7;
+}
+.nav-link::after {
+    content: '';
+    position: absolute;
+    bottom: -2px;
+    left: 50%;
+    width: 0;
+    height: 1px;
+    background: rgba(245, 245, 247, 0.6);
+    transition: all 0.25s ease;
+    transform: translateX(-50%);
+}
+.nav-link:hover::after {
+    width: 80%;
+}
+.nav-link.active {
+    color: #f5f5f7;
+}
+.mobile-nav-link {
+    @apply block px-4 py-2.5 text-sm transition-all;
+    color: rgba(245, 245, 247, 0.8);
+}
+.mobile-nav-link:hover {
+    color: #f5f5f7;
+    background: rgba(255, 255, 255, 0.06);
+}
+
+/* ===== Category Badges ===== */
+.category-badge {
+    @apply px-2.5 py-0.5 text-xs font-semibold rounded-full;
+}
+.category-badge-ai { @apply bg-indigo-500/20 text-indigo-300 border border-indigo-500/30; }
+.category-badge-crypto { @apply bg-amber-500/20 text-amber-300 border border-amber-500/30; }
+.category-badge-cyber { @apply bg-red-500/20 text-red-300 border border-red-500/30; }
+.category-badge-entertainment { @apply bg-pink-500/20 text-pink-300 border border-pink-500/30; }
+.category-badge-github { @apply bg-emerald-500/20 text-emerald-300 border border-emerald-500/30; }
+.category-badge-video { @apply bg-purple-500/20 text-purple-300 border border-purple-500/30; }
+.category-badge-deals { @apply bg-orange-500/20 text-orange-300 border border-orange-500/30; }
+.category-badge-social { @apply bg-rose-500/20 text-rose-300 border border-rose-500/30; }
+.category-badge-earn { @apply bg-green-500/20 text-green-300 border border-green-500/30; }
+.category-badge-tutorial { @apply bg-teal-500/20 text-teal-300 border border-teal-500/30; }
+.category-badge-opinion { @apply bg-violet-500/20 text-violet-300 border border-violet-500/30; }
+.category-badge-news { @apply bg-blue-500/20 text-blue-300 border border-blue-500/30; }
+
+/* ===== Category Dots ===== */
+.category-dot { @apply w-3 h-3 rounded-full inline-block; }
+.category-dot-ai { @apply bg-indigo-500; }
+.category-dot-crypto { @apply bg-amber-500; }
+.category-dot-cyber { @apply bg-red-500; }
+.category-dot-entertainment { @apply bg-pink-500; }
+.category-dot-github { @apply bg-emerald-500; }
+.category-dot-video { @apply bg-purple-500; }
+.category-dot-deals { @apply bg-orange-500; }
+.category-dot-social { @apply bg-rose-500; }
+.category-dot-earn { @apply bg-green-500; }
+
+/* ===== Category Tabs ===== */
+.category-tab {
+    @apply px-3 py-1.5 text-sm rounded-lg bg-white/5 text-gray-400 hover:bg-white/10 hover:text-white transition-all;
+}
+.category-tab.active {
+    @apply bg-indigo-500/20 text-indigo-300 border border-indigo-500/30;
+}
+
+/* ===== Quick Answer Box ===== */
+.quick-answer {
+    position: relative;
+    padding-left: 1.25rem;
+}
+.quick-answer::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 3px;
+    background: linear-gradient(to bottom, #6366f1, #8b5cf6);
+    border-radius: 2px;
+}
+
+/* ===== Blog Content Prose ===== */
+.blog-content h2 {
+    @apply text-2xl font-bold text-white mt-10 mb-4 pb-2 border-b border-white/5;
+}
+.blog-content h3 {
+    @apply text-xl font-semibold text-gray-200 mt-8 mb-3;
+}
+.blog-content p {
+    @apply text-gray-300 leading-relaxed mb-4;
+}
+.blog-content a {
+    @apply text-indigo-400 hover:text-indigo-300 underline decoration-indigo-500/30 hover:decoration-indigo-400 transition;
+}
+.blog-content ul, .blog-content ol {
+    @apply mb-4 pl-6 text-gray-300;
+}
+.blog-content li {
+    @apply mb-2;
+}
+.blog-content blockquote {
+    @apply border-l-4 border-indigo-500/50 pl-4 py-2 my-4 bg-white/5 rounded-r-lg text-gray-400 italic;
+}
+.blog-content code {
+    @apply bg-white/10 text-indigo-300 px-1.5 py-0.5 rounded text-sm font-mono;
+}
+.blog-content pre {
+    @apply bg-gray-900 border border-white/10 rounded-xl p-4 overflow-x-auto mb-4;
+}
+.blog-content pre code {
+    @apply bg-transparent px-0 py-0;
+}
+.blog-content img {
+    @apply rounded-xl my-4 max-w-full;
+}
+.blog-content table {
+    @apply w-full border-collapse mb-4;
+}
+.blog-content th, .blog-content td {
+    @apply border border-white/10 px-4 py-2 text-sm;
+}
+.blog-content th {
+    @apply bg-white/5 font-semibold text-gray-300;
+}
+
+/* ===== Entity Links ===== */
+.entity-link {
+    @apply text-indigo-400 hover:text-indigo-300 no-underline border-b border-dotted border-indigo-500/50 hover:border-indigo-400 transition;
+}
+
+/* ===== Crypto Ticker Animation ===== */
+@keyframes scroll-x {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(-50%); }
+}
+.animate-scroll-x {
+    animation: scroll-x 30s linear infinite;
+}
+.animate-scroll-x:hover {
+    animation-play-state: paused;
+}
+
+/* ===== Reading Progress Bar ===== */
+#reading-progress {
+    z-index: 1000;
+}
+
+/* ===== Line Clamp (Tailwind v3 handles this, but fallback) ===== */
+.line-clamp-2 {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+.line-clamp-3 {
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+.line-clamp-1 {
+    display: -webkit-box;
+    -webkit-line-clamp: 1;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+/* ===== Subscriber Count Badge ===== */
+.subscriber-count {
+    @apply text-xs text-gray-500;
+}
+
+/* ===== Smooth Details/Summary Accordion ===== */
+details summary {
+    list-style: none;
+}
+details summary::-webkit-details-marker {
+    display: none;
+}
+
+/* ===== Card Hover Glow ===== */
+article.group:hover {
+    box-shadow: 0 0 20px rgba(99, 102, 241, 0.08);
+}
+
+/* ===== Scrollbar Styling ===== */
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.2); }
+
+/* ===== Focus Styles ===== */
+:focus-visible {
+    outline: 2px solid #6366f1;
+    outline-offset: 2px;
+}
+
+/* ===== Hide Scrollbar (for carousels) ===== */
+.hide-scrollbar::-webkit-scrollbar { display: none; }
+.hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }

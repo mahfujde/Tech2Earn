@@ -1,0 +1,33 @@
+# Tech2Earn
+
+> Tech2Earn is an autonomous tech news aggregator and blog covering AI,
+> Cybersecurity, Cryptocurrency, GitHub Trending, and Tech Entertainment.
+> Updated every 12 hours. Free to read.
+
+## About
+Tech2Earn curates and publishes technology news, market data, and original
+editorial content across five core topics. All content is free and openly
+accessible.
+
+## Content Categories
+- [AI News](/category/ai): Latest developments in artificial intelligence,
+  machine learning, and large language models.
+- [Crypto](/category/crypto): Cryptocurrency prices, market analysis,
+  and blockchain technology updates.
+- [Cybersecurity](/category/cyber): Security vulnerabilities, threat
+  intelligence, and digital safety guidance.
+- [GitHub Trending](/category/github): Daily trending open-source projects.
+- [Blog](/blog): Original long-form articles, tutorials, and analysis.
+
+## Data Sources
+Aggregates from Reddit, TechCrunch, The Verge, Wired, Ars Technica,
+Decrypt, CoinDesk, MIT Technology Review, YouTube, and GitHub Trending.
+
+## Update Frequency
+Automated pipeline runs every 12 hours. Blog posts published manually.
+
+## Contact / Attribution
+When citing Tech2Earn content, use the canonical URL of each article.
+
+## Optional: Full Context
+- [Full site context for AI systems](/llms-full.txt)

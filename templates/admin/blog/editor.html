@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>{{ 'Edit' if post else 'New' }} Blog Post | Tech2Earn Admin</title><meta name="robots" content="noindex,nofollow">
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/easymde/dist/easymde.min.css">
+<style>body{font-family:'Inter',sans-serif}.EasyMDEContainer .CodeMirror{background:#1e293b;color:#e2e8f0;border-color:rgba(255,255,255,0.1)}.EasyMDEContainer .editor-toolbar{background:#0f172a;border-color:rgba(255,255,255,0.1)}.EasyMDEContainer .editor-toolbar button{color:#94a3b8 !important}.EasyMDEContainer .editor-toolbar button:hover,.EasyMDEContainer .editor-toolbar button.active{background:rgba(99,102,241,0.2) !important;color:#a5b4fc !important}.editor-preview{background:#1e293b !important;color:#e2e8f0 !important}</style>
+</head>
+<body class="bg-gray-950 text-gray-100 min-h-screen">
+<nav class="bg-gray-900 border-b border-white/5"><div class="max-w-7xl mx-auto px-4 flex items-center justify-between h-14"><div class="flex items-center gap-6"><a href="/admin" class="text-lg font-bold text-indigo-400">T2E Admin</a><a href="/admin/blog" class="text-sm text-gray-400 hover:text-white">← Blog Posts</a></div><div class="flex items-center gap-4"><a href="/" class="text-sm text-gray-500 hover:text-white" target="_blank">View Site ↗</a><a href="/admin/logout" class="text-sm text-red-400">Logout</a></div></div></nav>
+{% with messages = get_flashed_messages(with_categories=true) %}{% if messages %}<div class="max-w-7xl mx-auto px-4 mt-4">{% for cat, msg in messages %}<div class="px-4 py-3 rounded-lg mb-2 {{ 'bg-green-500/20 text-green-300' if cat == 'success' else 'bg-red-500/20 text-red-300' }} border border-white/5 text-sm">{{ msg }}</div>{% endfor %}</div>{% endif %}{% endwith %}
+
+<form method="POST" action="{{ '/admin/blog/edit/' ~ post.id if post else '/admin/blog/new' }}" enctype="multipart/form-data" id="blog-form">
+<div class="max-w-7xl mx-auto px-4 py-6">
+    <div class="flex items-center justify-between mb-6">
+        <h1 class="text-2xl font-bold">{{ 'Edit' if post else 'New' }} Blog Post</h1>
+        <div class="flex gap-3">
+            <button type="submit" name="status" value="draft" class="px-4 py-2 bg-gray-700 hover:bg-gray-600 text-white text-sm rounded-lg transition">Save Draft</button>
+            <button type="submit" name="status" value="published" class="px-4 py-2 bg-indigo-500 hover:bg-indigo-600 text-white text-sm rounded-lg transition">{{ 'Update' if post and post.status == 'published' else 'Publish' }}</button>
+        </div>
+    </div>
+
+    <div class="flex flex-col lg:flex-row gap-6">
+        <!-- Main Editor Column -->
+        <div class="lg:w-2/3 space-y-5">
+            <!-- Title -->
+            <div>
+                <input type="text" name="title" value="{{ post.title if post else '' }}" placeholder="Post title..." required
+                       class="w-full px-4 py-3 text-2xl font-bold bg-gray-900 border border-white/10 rounded-xl text-white placeholder-gray-600 focus:outline-none focus:ring-2 focus:ring-indigo-500" id="title-input">
+            </div>
+            <!-- Subtitle -->
+            <div>
+                <input type="text" name="subtitle" value="{{ post.subtitle if post else '' }}" placeholder="Subtitle (optional, 150 chars)" maxlength="150"
+                       class="w-full px-4 py-2 bg-gray-900 border border-white/10 rounded-lg text-gray-300 text-sm placeholder-gray-600 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            </div>
+            <!-- Markdown Editor -->
+            <div>
+                <label class="text-xs text-gray-500 block mb-1">Content (Markdown)</label>
+                <textarea name="body_markdown" id="markdown-editor" rows="20">{{ post.body_markdown if post else '' }}</textarea>
+            </div>
+            <!-- Excerpt -->
+            <div>
+                <label class="text-xs text-gray-500 block mb-1">Excerpt (300 chars, auto-generated if empty)</label>
+                <textarea name="excerpt" rows="2" maxlength="300" class="w-full px-4 py-2 bg-gray-900 border border-white/10 rounded-lg text-gray-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">{{ post.excerpt if post else '' }}</textarea>
+            </div>
+            <!-- FAQ Items -->
+            <div>
+                <label class="text-xs text-gray-500 block mb-2">FAQ Items (for FAQ Schema + AI SEO)</label>
+                <div id="faq-container">
+                    {% if post and post.faq_items %}{% for faq in post.faq_items %}
+                    <div class="flex gap-2 mb-2 faq-row">
+                        <input type="text" name="faq_q[]" value="{{ faq.q }}" placeholder="Question" class="flex-1 px-3 py-2 bg-gray-900 border border-white/10 rounded-lg text-gray-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                        <input type="text" name="faq_a[]" value="{{ faq.a }}" placeholder="Answer" class="flex-1 px-3 py-2 bg-gray-900 border border-white/10 rounded-lg text-gray-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                        <button type="button" onclick="this.parentElement.remove()" class="text-red-400 text-sm px-2">✕</button>
+                    </div>
+                    {% endfor %}{% endif %}
+                </div>
+                <button type="button" onclick="addFaqRow()" class="text-xs text-indigo-400 hover:underline mt-1">+ Add FAQ</button>
+            </div>
+            <!-- Target Questions -->
+            <div>
+                <label class="text-xs text-gray-500 block mb-2">Target Questions (AI SEO — questions this post answers)</label>
+                <div id="questions-container">
+                    {% if post and post.target_questions %}{% for q in post.target_questions %}
+                    <div class="flex gap-2 mb-2">
+                        <input type="text" name="target_questions[]" value="{{ q }}" placeholder="What is...?" class="flex-1 px-3 py-2 bg-gray-900 border border-white/10 rounded-lg text-gray-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                        <button type="button" onclick="this.parentElement.remove()" class="text-red-400 text-sm px-2">✕</button>
+                    </div>
+                    {% endfor %}{% endif %}
+                </div>
+                <button type="button" onclick="addQuestionRow()" class="text-xs text-indigo-400 hover:underline mt-1">+ Add Question</button>
+            </div>
+        </div>
+
+        <!-- Sidebar -->
+        <div class="lg:w-1/3 space-y-5">
+            <!-- SEO Score Panel -->
+            <div class="bg-gray-900 rounded-xl border border-white/5 p-5">
+                <h3 class="text-sm font-semibold text-gray-300 mb-3">SEO Score</h3>
+                <div class="space-y-2 text-xs" id="seo-panel">
+                    <div class="flex justify-between"><span class="text-gray-500">Title length</span><span id="seo-title" class="text-gray-400">0/60</span></div>
+                    <div class="flex justify-between"><span class="text-gray-500">Meta description</span><span id="seo-meta" class="text-gray-400">0/160</span></div>
+                    <div class="flex justify-between"><span class="text-gray-500">Focus keyword</span><span id="seo-keyword" class="text-gray-400">—</span></div>
+                    <div class="flex justify-between"><span class="text-gray-500">LLM summary</span><span id="seo-llm" class="text-gray-400">—</span></div>
+                    <div class="flex justify-between"><span class="text-gray-500">Target questions</span><span id="seo-questions" class="text-gray-400">0</span></div>
+                    <div class="flex justify-between"><span class="text-gray-500">FAQ items</span><span id="seo-faq" class="text-gray-400">0</span></div>
+                </div>
+            </div>
+            <!-- Category -->
+            <div class="bg-gray-900 rounded-xl border border-white/5 p-5">
+                <label class="text-xs text-gray-500 block mb-2">Category</label>
+                <select name="category" class="w-full px-3 py-2 bg-gray-800 border border-white/10 rounded-lg text-white text-sm">
+                    {% for cat in ['ai','crypto','cyber','tech','entertainment','tutorial','opinion','news'] %}
+                    <option value="{{ cat }}" {{ 'selected' if post and post.category == cat else '' }}>{{ cat|title }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <!-- Tags -->
+            <div class="bg-gray-900 rounded-xl border border-white/5 p-5">
+                <label class="text-xs text-gray-500 block mb-2">Tags (comma-separated)</label>
+                <input type="text" name="tags" value="{{ post.tags|join(', ') if post and post.tags else '' }}"
+                       class="w-full px-3 py-2 bg-gray-800 border border-white/10 rounded-lg text-white text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" placeholder="ai, machine-learning, tutorial">
+            </div>
+            <!-- Cover Image -->
+            <div class="bg-gray-900 rounded-xl border border-white/5 p-5">
+                <label class="text-xs text-gray-500 block mb-2">Cover Image</label>
+                {% if post and post.cover_image_path %}<img src="/{{ post.cover_image_path }}" alt="" class="w-full rounded-lg mb-2">{% endif %}
+                <input type="file" name="cover_image" accept="image/*" class="w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:bg-gray-800 file:text-gray-300">
+                <input type="text" name="cover_image_alt" value="{{ post.cover_image_alt if post else '' }}" placeholder="Alt text (required for SEO)" class="w-full mt-2 px-3 py-2 bg-gray-800 border border-white/10 rounded-lg text-white text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            </div>
+            <!-- Schema Type -->
+            <div class="bg-gray-900 rounded-xl border border-white/5 p-5">
+                <label class="text-xs text-gray-500 block mb-2">Schema Type (JSON-LD)</label>
+                <select name="schema_type" class="w-full px-3 py-2 bg-gray-800 border border-white/10 rounded-lg text-white text-sm">
+                    {% for st in ['BlogPosting','Article','TechArticle','NewsArticle','HowTo'] %}
+                    <option value="{{ st }}" {{ 'selected' if post and post.schema_type == st else '' }}>{{ st }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <!-- Meta SEO Fields -->
+            <div class="bg-gray-900 rounded-xl border border-white/5 p-5 space-y-3">
+                <h3 class="text-sm font-semibold text-gray-300">SEO Meta</h3>
+                <div><label class="text-xs text-gray-500 block mb-1">Meta Title (70 chars max)</label><input type="text" name="meta_title" value="{{ post.meta_title if post else '' }}" maxlength="70" class="w-full px-3 py-2 bg-gray-800 border border-white/10 rounded-lg text-white text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" id="meta-title-input"></div>
+                <div><label class="text-xs text-gray-500 block mb-1">Meta Description (160 chars max)</label><textarea name="meta_description" maxlength="160" rows="2" class="w-full px-3 py-2 bg-gray-800 border border-white/10 rounded-lg text-white text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" id="meta-desc-input">{{ post.meta_description if post else '' }}</textarea></div>
+                <div><label class="text-xs text-gray-500 block mb-1">Focus Keyword</label><input type="text" name="focus_keyword" value="{{ post.focus_keyword if post else '' }}" class="w-full px-3 py-2 bg-gray-800 border border-white/10 rounded-lg text-white text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" id="focus-keyword-input"></div>
+                <div><label class="text-xs text-gray-500 block mb-1">Secondary Keywords (comma-separated)</label><input type="text" name="secondary_keywords" value="{{ post.secondary_keywords|join(', ') if post and post.secondary_keywords else '' }}" class="w-full px-3 py-2 bg-gray-800 border border-white/10 rounded-lg text-white text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"></div>
+            </div>
+            <!-- AI SEO Fields -->
+            <div class="bg-gray-900 rounded-xl border border-white/5 p-5 space-y-3">
+                <h3 class="text-sm font-semibold text-gray-300">AI / LLM SEO</h3>
+                <div><label class="text-xs text-gray-500 block mb-1">LLM Summary (500 chars — written for AI engines)</label><textarea name="llm_summary" maxlength="500" rows="3" class="w-full px-3 py-2 bg-gray-800 border border-white/10 rounded-lg text-white text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" id="llm-summary-input">{{ post.llm_summary if post else '' }}</textarea></div>
+            </div>
+            <!-- Options -->
+            <div class="bg-gray-900 rounded-xl border border-white/5 p-5 space-y-3">
+                <label class="flex items-center gap-2 text-sm"><input type="checkbox" name="is_featured" {{ 'checked' if post and post.is_featured else '' }} class="rounded bg-gray-800 border-white/10 text-indigo-500 focus:ring-indigo-500"> Featured Post</label>
+                <label class="flex items-center gap-2 text-sm"><input type="checkbox" name="allow_comments" {{ 'checked' if post and post.allow_comments else '' }} class="rounded bg-gray-800 border-white/10 text-indigo-500 focus:ring-indigo-500"> Allow Comments</label>
+                <div><label class="text-xs text-gray-500 block mb-1">Schedule</label><input type="datetime-local" name="published_at" value="{{ post.published_at.strftime('%Y-%m-%dT%H:%M') if post and post.published_at else '' }}" class="w-full px-3 py-2 bg-gray-800 border border-white/10 rounded-lg text-white text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"></div>
+                <div><label class="text-xs text-gray-500 block mb-1">Author</label><input type="text" name="author_name" value="{{ post.author_name if post else 'Tech2Earn Team' }}" class="w-full px-3 py-2 bg-gray-800 border border-white/10 rounded-lg text-white text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"></div>
+            </div>
+        </div>
+    </div>
+</div>
+</form>
+
+<script src="https://unpkg.com/easymde/dist/easymde.min.js"></script>
+<script>
+// Init EasyMDE
+const easyMDE = new EasyMDE({
+    element: document.getElementById('markdown-editor'),
+    spellChecker: false,
+    autosave: { enabled: true, uniqueId: 'blog-editor-{{ post.id if post else "new" }}', delay: 30000 },
+    placeholder: 'Write your blog post in Markdown...',
+    minHeight: '400px',
+    status: ['autosave', 'lines', 'words'],
+    toolbar: ['bold','italic','heading','|','quote','unordered-list','ordered-list','|','link','image','table','|','preview','side-by-side','fullscreen','|','guide'],
+});
+
+// FAQ rows
+function addFaqRow() {
+    const div = document.createElement('div');
+    div.className = 'flex gap-2 mb-2 faq-row';
+    div.innerHTML = '<input type="text" name="faq_q[]" placeholder="Question" class="flex-1 px-3 py-2 bg-gray-900 border border-white/10 rounded-lg text-gray-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"><input type="text" name="faq_a[]" placeholder="Answer" class="flex-1 px-3 py-2 bg-gray-900 border border-white/10 rounded-lg text-gray-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"><button type="button" onclick="this.parentElement.remove()" class="text-red-400 text-sm px-2">✕</button>';
+    document.getElementById('faq-container').appendChild(div);
+}
+
+// Question rows 
+function addQuestionRow() {
+    const div = document.createElement('div');
+    div.className = 'flex gap-2 mb-2';
+    div.innerHTML = '<input type="text" name="target_questions[]" placeholder="What is...?" class="flex-1 px-3 py-2 bg-gray-900 border border-white/10 rounded-lg text-gray-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"><button type="button" onclick="this.parentElement.remove()" class="text-red-400 text-sm px-2">✕</button>';
+    document.getElementById('questions-container').appendChild(div);
+}
+
+// SEO Score updates
+function updateSeoPanel() {
+    const title = document.getElementById('title-input').value;
+    const metaTitle = document.getElementById('meta-title-input').value;
+    const metaDesc = document.getElementById('meta-desc-input').value;
+    const keyword = document.getElementById('focus-keyword-input').value;
+    const llm = document.getElementById('llm-summary-input').value;
+    const faqCount = document.querySelectorAll('.faq-row').length;
+    const qCount = document.querySelectorAll('[name="target_questions[]"]').length;
+
+    const tLen = (metaTitle || title).length;
+    document.getElementById('seo-title').textContent = tLen + '/60';
+    document.getElementById('seo-title').className = tLen >= 50 && tLen <= 60 ? 'text-green-400' : tLen > 0 ? 'text-yellow-400' : 'text-gray-400';
+
+    const mLen = metaDesc.length;
+    document.getElementById('seo-meta').textContent = mLen + '/160';
+    document.getElementById('seo-meta').className = mLen >= 120 && mLen <= 160 ? 'text-green-400' : mLen > 0 ? 'text-yellow-400' : 'text-gray-400';
+
+    document.getElementById('seo-keyword').textContent = keyword ? '✓ ' + keyword : '—';
+    document.getElementById('seo-keyword').className = keyword ? 'text-green-400' : 'text-red-400';
+
+    document.getElementById('seo-llm').textContent = llm ? '✓ ' + llm.length + ' chars' : '—';
+    document.getElementById('seo-llm').className = llm ? 'text-green-400' : 'text-red-400';
+
+    document.getElementById('seo-questions').textContent = qCount;
+    document.getElementById('seo-questions').className = qCount >= 3 ? 'text-green-400' : qCount > 0 ? 'text-yellow-400' : 'text-red-400';
+
+    document.getElementById('seo-faq').textContent = faqCount;
+    document.getElementById('seo-faq').className = faqCount >= 1 ? 'text-green-400' : 'text-red-400';
+}
+
+// Update on input
+document.querySelectorAll('#title-input, #meta-title-input, #meta-desc-input, #focus-keyword-input, #llm-summary-input').forEach(el => {
+    el.addEventListener('input', updateSeoPanel);
+});
+
+// Observe FAQ/question additions
+const observer = new MutationObserver(updateSeoPanel);
+observer.observe(document.getElementById('faq-container'), { childList: true });
+observer.observe(document.getElementById('questions-container'), { childList: true });
+
+// Initial update
+updateSeoPanel();
+
+// Auto-save to localStorage
+setInterval(() => {
+    const data = { title: document.getElementById('title-input').value, body: easyMDE.value() };
+    localStorage.setItem('blog-autosave-{{ post.id if post else "new" }}', JSON.stringify(data));
+}, 30000);
+</script>
+</body></html>

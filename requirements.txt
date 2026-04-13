@@ -1,0 +1,33 @@
+# Tech2Earn v3.0 — Requirements
+# Core Framework
+Flask>=3.0.0
+Flask-SQLAlchemy>=3.1.0
+Flask-Login>=0.6.3
+Flask-Migrate>=4.0.0
+Flask-Caching>=2.1.0
+Jinja2>=3.1.2
+
+# Database
+SQLAlchemy>=2.0.0
+
+# Configuration
+python-dotenv>=1.0.0
+
+# Content Pipeline
+requests>=2.31.0
+beautifulsoup4>=4.12.0
+lxml>=5.0.0
+feedparser>=6.0.0
+
+# Image Processing
+Pillow>=10.0.0
+
+# Blog / Markdown
+Markdown>=3.5
+bleach>=6.0.0
+
+# Authentication
+bcrypt>=4.0.0
+
+# WSGI
+gunicorn>=21.0.0

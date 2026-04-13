@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="max-w-lg mx-auto px-4 py-16 text-center">
+    {% if success %}
+    <div class="text-6xl mb-6">🎉</div>
+    <h1 class="text-3xl font-bold text-white mb-4">You're In!</h1>
+    <p class="text-gray-400 mb-8">Your email has been confirmed. Welcome to Tech2Earn! You'll receive our weekly digest every Sunday.</p>
+    <a href="/" class="inline-block px-6 py-3 bg-primary-500 hover:bg-primary-600 text-white font-semibold rounded-xl transition">Explore Tech2Earn →</a>
+    {% else %}
+    <div class="text-6xl mb-6">😕</div>
+    <h1 class="text-3xl font-bold text-white mb-4">{{ 'Link Expired' if expired else 'Invalid Link' }}</h1>
+    <p class="text-gray-400 mb-8">{{ 'This confirmation link has expired. Please subscribe again to receive a new link.' if expired else 'This confirmation link is invalid.' }}</p>
+    <div class="max-w-sm mx-auto">
+        <form class="flex gap-2" hx-post="/subscribe" hx-swap="innerHTML" hx-target="#resub-msg">
+            <input type="email" name="email" placeholder="your@email.com" required class="flex-1 px-4 py-3 rounded-xl bg-surface-800 border border-white/10 text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-primary-500">
+            <input type="text" name="website" style="display:none" tabindex="-1" autocomplete="off">
+            <button type="submit" class="px-5 py-3 bg-primary-500 hover:bg-primary-600 text-white font-semibold rounded-xl transition">Resubscribe</button>
+        </form>
+        <div id="resub-msg" class="mt-3 text-sm text-primary-300"></div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

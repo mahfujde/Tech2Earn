@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tools Directory | Admin | Tech2Earn</title><meta name="robots" content="noindex,nofollow">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>body{font-family:'Inter',sans-serif}</style>
+</head>
+<body class="bg-gray-950 text-gray-100 min-h-screen">
+    <!-- Admin Nav -->
+    <nav class="bg-gray-900 border-b border-white/5">
+        <div class="max-w-7xl mx-auto px-4 flex items-center justify-between h-14">
+            <div class="flex items-center gap-6">
+                <a href="/admin" class="text-lg font-bold text-indigo-400">T2E Admin</a>
+                <a href="/admin" class="text-sm text-gray-400 hover:text-white transition">Dashboard</a>
+                <a href="/admin/posts" class="text-sm text-gray-400 hover:text-white transition">Posts</a>
+                <a href="/admin/tools" class="text-sm text-white font-medium">Tools</a>
+                <a href="/admin/blog" class="text-sm text-gray-400 hover:text-white transition">Blog</a>
+                <a href="/admin/email/subscribers" class="text-sm text-gray-400 hover:text-white transition">Email</a>
+                <a href="/admin/sources" class="text-sm text-gray-400 hover:text-white transition">Sources</a>
+                <a href="/admin/settings" class="text-sm text-gray-400 hover:text-white transition">Settings</a>
+                <a href="/admin/logs" class="text-sm text-gray-400 hover:text-white transition">Logs</a>
+            </div>
+            <div class="flex items-center gap-4">
+                <a href="/" class="text-sm text-gray-500 hover:text-white transition" target="_blank">View Site ↗</a>
+                <a href="/admin/logout" class="text-sm text-red-400 hover:text-red-300 transition">Logout</a>
+            </div>
+        </div>
+    </nav>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}{% if messages %}<div class="max-w-7xl mx-auto px-4 mt-4">{% for cat, msg in messages %}<div class="px-4 py-3 rounded-lg mb-2 {{ 'bg-green-500/20 text-green-300' if cat == 'success' else 'bg-red-500/20 text-red-300' }} border border-white/5 text-sm">{{ msg }}</div>{% endfor %}</div>{% endif %}{% endwith %}
+
+    <div class="max-w-7xl mx-auto px-4 py-8">
+        <!-- Header -->
+        <div class="flex items-center justify-between mb-8">
+            <div>
+                <h1 class="text-2xl font-bold text-white">Tools Directory</h1>
+                <p class="text-sm text-gray-500 mt-1">{{ tools|length }} tools total — {{ tools|selectattr('is_active')|list|length }} active</p>
+            </div>
+            <a href="/admin/tools/create" class="bg-indigo-600 hover:bg-indigo-500 text-white px-4 py-2 rounded-lg text-sm font-medium transition flex items-center gap-2">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+                Add Tool
+            </a>
+        </div>
+
+        <!-- Filter Bar -->
+        <div class="flex flex-wrap gap-2 mb-6" x-data="{ cat: '{{ request.args.get('category', 'all') }}' }">
+            <a href="/admin/tools" class="px-3 py-1.5 text-xs rounded-lg border transition {{ 'bg-indigo-500/20 text-indigo-300 border-indigo-500/30' if not request.args.get('category') else 'bg-white/5 text-gray-400 border-transparent hover:bg-white/10' }}">All</a>
+            {% for c in ['ai','cyber','dev','crypto','productivity'] %}
+            <a href="/admin/tools?category={{ c }}" class="px-3 py-1.5 text-xs rounded-lg border transition {{ 'bg-indigo-500/20 text-indigo-300 border-indigo-500/30' if request.args.get('category') == c else 'bg-white/5 text-gray-400 border-transparent hover:bg-white/10' }}">{{ c|title }}</a>
+            {% endfor %}
+            <a href="/admin/tools?source=scraped" class="px-3 py-1.5 text-xs rounded-lg border transition {{ 'bg-amber-500/20 text-amber-300 border-amber-500/30' if request.args.get('source') == 'scraped' else 'bg-white/5 text-gray-400 border-transparent hover:bg-white/10' }}">🤖 Scraped</a>
+            <a href="/admin/tools?active=0" class="px-3 py-1.5 text-xs rounded-lg border transition {{ 'bg-red-500/20 text-red-300 border-red-500/30' if request.args.get('active') == '0' else 'bg-white/5 text-gray-400 border-transparent hover:bg-white/10' }}">⏸ Inactive</a>
+        </div>
+
+        <!-- Tools Table -->
+        <div class="bg-gray-900 rounded-xl border border-white/5 overflow-hidden">
+            <form method="POST" action="/admin/tools/bulk" id="bulkForm">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-sm">
+                        <thead>
+                            <tr class="border-b border-white/5">
+                                <th class="text-left p-4 text-gray-500 font-medium w-8"><input type="checkbox" onclick="document.querySelectorAll('.tool-cb').forEach(c=>c.checked=this.checked)"></th>
+                                <th class="text-left p-4 text-gray-500 font-medium">Tool</th>
+                                <th class="text-left p-4 text-gray-500 font-medium">Category</th>
+                                <th class="text-left p-4 text-gray-500 font-medium">Type</th>
+                                <th class="text-left p-4 text-gray-500 font-medium">Price</th>
+                                <th class="text-left p-4 text-gray-500 font-medium">Source</th>
+                                <th class="text-left p-4 text-gray-500 font-medium">Status</th>
+                                <th class="text-left p-4 text-gray-500 font-medium">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-white/5">
+                            {% for tool in tools %}
+                            <tr class="hover:bg-white/[0.02] transition">
+                                <td class="p-4"><input type="checkbox" name="tool_ids" value="{{ tool.id }}" class="tool-cb"></td>
+                                <td class="p-4">
+                                    <div class="flex items-center gap-3">
+                                        <span class="text-xl">{{ tool.icon }}</span>
+                                        <div>
+                                            <a href="{{ tool.url }}" target="_blank" class="font-medium text-white hover:text-indigo-400 transition">{{ tool.name }}</a>
+                                            <p class="text-xs text-gray-500 truncate max-w-xs">{{ tool.description[:60] }}{% if tool.description|length > 60 %}...{% endif %}</p>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td class="p-4"><span class="text-xs px-2 py-0.5 rounded bg-white/5 text-gray-400">{{ tool.category }}</span></td>
+                                <td class="p-4 text-gray-400">{{ tool.tool_type }}</td>
+                                <td class="p-4 text-gray-400">{{ tool.price }}</td>
+                                <td class="p-4">
+                                    <span class="text-xs px-2 py-0.5 rounded {{ 'bg-amber-500/20 text-amber-300' if tool.source == 'scraped' else 'bg-blue-500/20 text-blue-300' }}">{{ tool.source }}</span>
+                                </td>
+                                <td class="p-4">
+                                    <span class="text-xs px-2 py-0.5 rounded {{ 'bg-green-500/20 text-green-300' if tool.is_active else 'bg-red-500/20 text-red-300' }}">{{ 'Active' if tool.is_active else 'Inactive' }}</span>
+                                </td>
+                                <td class="p-4 flex gap-2">
+                                    <a href="/admin/tools/edit/{{ tool.id }}" class="text-indigo-400 hover:text-indigo-300 text-xs transition">Edit</a>
+                                    <form method="POST" action="/admin/tools/delete/{{ tool.id }}" onsubmit="return confirm('Delete this tool?')">
+                                        <button type="submit" class="text-red-400 hover:text-red-300 text-xs transition">Delete</button>
+                                    </form>
+                                </td>
+                            </tr>
+                            {% else %}
+                            <tr><td colspan="8" class="p-8 text-center text-gray-500">No tools found. <a href="/admin/tools/create" class="text-indigo-400 hover:underline">Add your first tool</a>.</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% if tools %}
+                <div class="border-t border-white/5 p-4 flex items-center gap-3">
+                    <select name="action" class="bg-gray-800 border border-white/10 rounded-lg px-3 py-1.5 text-sm text-gray-300">
+                        <option value="">Bulk Actions...</option>
+                        <option value="activate">✅ Activate</option>
+                        <option value="deactivate">⏸ Deactivate</option>
+                        <option value="delete">🗑 Delete</option>
+                    </select>
+                    <button type="submit" class="bg-gray-800 hover:bg-gray-700 border border-white/10 rounded-lg px-3 py-1.5 text-sm text-gray-300 transition">Apply</button>
+                </div>
+                {% endif %}
+            </form>
+        </div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Manage Posts | Tech2Earn Admin</title><meta name="robots" content="noindex,nofollow"><script src="https://cdn.tailwindcss.com"></script><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"><style>body{font-family:'Inter',sans-serif}</style></head>
+<body class="bg-gray-950 text-gray-100 min-h-screen">
+<nav class="bg-gray-900 border-b border-white/5"><div class="max-w-7xl mx-auto px-4 flex items-center justify-between h-14"><div class="flex items-center gap-6"><a href="/admin" class="text-lg font-bold text-indigo-400">T2E Admin</a><a href="/admin" class="text-sm text-gray-400 hover:text-white">Dashboard</a><a href="/admin/posts" class="text-sm text-white font-medium">Posts</a><a href="/admin/blog" class="text-sm text-gray-400 hover:text-white">Blog</a><a href="/admin/email/subscribers" class="text-sm text-gray-400 hover:text-white">Email</a><a href="/admin/sources" class="text-sm text-gray-400 hover:text-white">Sources</a><a href="/admin/logs" class="text-sm text-gray-400 hover:text-white">Logs</a></div><div class="flex items-center gap-4"><a href="/" class="text-sm text-gray-500 hover:text-white" target="_blank">View Site ↗</a><a href="/admin/logout" class="text-sm text-red-400 hover:text-red-300">Logout</a></div></div></nav>
+{% with messages = get_flashed_messages(with_categories=true) %}{% if messages %}<div class="max-w-7xl mx-auto px-4 mt-4">{% for cat, msg in messages %}<div class="px-4 py-3 rounded-lg mb-2 {{ 'bg-green-500/20 text-green-300' if cat == 'success' else 'bg-red-500/20 text-red-300' }} border border-white/5 text-sm">{{ msg }}</div>{% endfor %}</div>{% endif %}{% endwith %}
+<div class="max-w-7xl mx-auto px-4 py-8">
+    <!-- Header -->
+    <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 mb-6">
+        <div class="flex items-center gap-3">
+            <h1 class="text-2xl font-bold">Aggregated Posts</h1>
+            <a href="/admin/posts/create" class="px-3 py-1.5 bg-indigo-500 hover:bg-indigo-600 text-white text-sm rounded-lg transition">+ Create</a>
+        </div>
+
+        <!-- Search -->
+        <form class="flex items-center gap-2" method="GET" action="/admin/posts">
+            <input type="text" name="q" value="{{ search_q or '' }}" placeholder="Search posts…" class="px-3 py-1.5 text-sm rounded-lg bg-gray-800 border border-white/10 text-gray-200 placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/50 w-48 md:w-64">
+            {% if current_category %}<input type="hidden" name="category" value="{{ current_category }}">{% endif %}
+            <button class="px-3 py-1.5 text-sm rounded-lg bg-gray-800 text-gray-300 hover:bg-gray-700 transition">Search</button>
+            {% if search_q %}<a href="/admin/posts{% if current_category %}?category={{ current_category }}{% endif %}" class="text-xs text-gray-500 hover:text-white">Clear</a>{% endif %}
+        </form>
+    </div>
+
+    <!-- Category Tabs -->
+    <div class="flex flex-wrap gap-2 mb-6">
+        <a href="/admin/posts" class="px-3 py-1.5 text-sm rounded-lg {{ 'bg-indigo-500 text-white' if not current_category else 'bg-gray-800 text-gray-300 hover:bg-gray-700' }} transition">All</a>
+        {% for cat in ['ai','crypto','cyber','entertainment','github','video','deals','social','earn'] %}
+        <a href="/admin/posts?category={{ cat }}" class="px-3 py-1.5 text-sm rounded-lg {{ 'bg-indigo-500 text-white' if current_category == cat else 'bg-gray-800 text-gray-300 hover:bg-gray-700' }} transition">{{ cat|title }}</a>
+        {% endfor %}
+    </div>
+
+    <!-- Bulk Actions Form -->
+    <form method="POST" action="/admin/posts/bulk" id="bulkForm">
+    <div class="flex items-center gap-3 mb-4">
+        <label class="flex items-center gap-2 text-sm text-gray-400">
+            <input type="checkbox" id="selectAll" class="rounded border-gray-600 bg-gray-800 text-indigo-500" onclick="toggleAll(this)">
+            Select All
+        </label>
+        <select name="action" class="px-2 py-1 text-sm rounded bg-gray-800 border border-white/10 text-gray-300">
+            <option value="">Bulk Action…</option>
+            <option value="delete">🗑 Delete Selected</option>
+            <option value="feature">★ Feature Selected</option>
+            <option value="unfeature">☆ Unfeature Selected</option>
+            <optgroup label="Move to Category">
+                {% for cat in ['ai','crypto','cyber','entertainment','github','video','deals','social','earn'] %}
+                <option value="category:{{ cat }}">→ {{ cat|title }}</option>
+                {% endfor %}
+            </optgroup>
+        </select>
+        <button type="submit" class="px-3 py-1 text-sm rounded bg-gray-800 text-gray-300 hover:bg-gray-700 transition" onclick="return confirm('Apply action to selected posts?')">Apply</button>
+    </div>
+
+    <!-- Posts Table -->
+    <div class="bg-gray-900 rounded-xl border border-white/5 overflow-hidden">
+        <table class="w-full text-sm">
+            <thead><tr class="border-b border-white/5 text-gray-500 text-xs uppercase"><th class="px-3 py-3 w-8"></th><th class="px-3 py-3 text-left">Title</th><th class="px-3 py-3">Category</th><th class="px-3 py-3">Source</th><th class="px-3 py-3">Views</th><th class="px-3 py-3">Date</th><th class="px-3 py-3">Actions</th></tr></thead>
+            <tbody>
+                {% for post in posts %}
+                <tr class="border-b border-white/5 hover:bg-white/5 transition">
+                    <td class="px-3 py-3"><input type="checkbox" name="post_ids[]" value="{{ post.id }}" class="post-check rounded border-gray-600 bg-gray-800 text-indigo-500"></td>
+                    <td class="px-3 py-3">
+                        <div class="flex items-center gap-2">
+                            {% if post.local_image_path %}
+                            <img src="/{{ post.local_image_path }}" class="w-8 h-8 rounded object-cover shrink-0" alt="">
+                            {% endif %}
+                            <a href="/post/{{ post.slug }}" target="_blank" class="text-gray-200 hover:text-indigo-400 transition line-clamp-1">{{ post.title }}</a>
+                            {% if post.is_featured %}<span class="text-yellow-400 text-xs">★</span>{% endif %}
+                        </div>
+                    </td>
+                    <td class="px-3 py-3 text-center"><span class="px-2 py-0.5 text-xs rounded bg-gray-800">{{ post.category }}</span></td>
+                    <td class="px-3 py-3 text-center text-gray-500 text-xs">{{ post.source_name }}</td>
+                    <td class="px-3 py-3 text-center text-gray-500">{{ post.view_count or 0 }}</td>
+                    <td class="px-3 py-3 text-center text-gray-500 whitespace-nowrap text-xs">{{ post.published_at|formatdate }}</td>
+                    <td class="px-3 py-3 text-center">
+                        <div class="flex gap-2 justify-center">
+                            <a href="/admin/posts/edit/{{ post.id }}" class="text-xs text-gray-500 hover:text-indigo-400 transition" title="Edit">✏️</a>
+                            <form method="POST" action="/admin/posts/feature/{{ post.id }}" class="inline"><button class="text-xs {{ 'text-yellow-400' if post.is_featured else 'text-gray-500 hover:text-yellow-400' }} transition" title="Feature">{{ '★' if post.is_featured else '☆' }}</button></form>
+                            <form method="POST" action="/admin/posts/delete/{{ post.id }}" onsubmit="return confirm('Delete?')" class="inline"><button class="text-xs text-gray-500 hover:text-red-400 transition" title="Delete">🗑</button></form>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    </form>
+
+    <!-- Pagination -->
+    {% if pagination.pages > 1 %}
+    <div class="flex justify-center gap-2 mt-6">
+        {% if pagination.has_prev %}<a href="/admin/posts?page={{ pagination.prev_num }}{% if current_category %}&category={{ current_category }}{% endif %}{% if search_q %}&q={{ search_q }}{% endif %}" class="px-3 py-1 rounded bg-gray-800 text-gray-300 text-sm hover:bg-gray-700">← Prev</a>{% endif %}
+        <span class="px-3 py-1 text-gray-500 text-sm">{{ pagination.page }}/{{ pagination.pages }}</span>
+        {% if pagination.has_next %}<a href="/admin/posts?page={{ pagination.next_num }}{% if current_category %}&category={{ current_category }}{% endif %}{% if search_q %}&q={{ search_q }}{% endif %}" class="px-3 py-1 rounded bg-gray-800 text-gray-300 text-sm hover:bg-gray-700">Next →</a>{% endif %}
+    </div>
+    {% endif %}
+</div>
+
+<script>
+function toggleAll(master) {
+    document.querySelectorAll('.post-check').forEach(cb => cb.checked = master.checked);
+}
+</script>
+</body></html>

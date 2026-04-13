@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="max-w-4xl mx-auto px-4 py-8">
+    <!-- Breadcrumb -->
+    <nav class="text-sm text-gray-500 mb-6" aria-label="Breadcrumb">
+        <a href="/" class="hover:text-primary-400 transition">Home</a>
+        <span class="mx-2">›</span>
+        <a href="/category/{{ post.category }}" class="hover:text-primary-400 transition">{{ post.category|title }}</a>
+        <span class="mx-2">›</span>
+        <span class="text-gray-400">{{ post.title[:50] }}...</span>
+    </nav>
+
+    <article itemscope itemtype="https://schema.org/Article">
+        <!-- Quick Answer -->
+        {% if post.summary %}
+        <div class="quick-answer bg-primary-500/10 border border-primary-500/20 rounded-xl p-4 mb-6" itemscope itemtype="https://schema.org/Answer">
+            <strong class="text-primary-300">Quick Answer:</strong>
+            <span itemprop="text" class="text-gray-300">{{ post.summary }}</span>
+        </div>
+        {% endif %}
+
+        <!-- Header -->
+        <div class="mb-6">
+            <span class="category-badge category-badge-{{ post.category }} mb-3 inline-block">{{ post.category|upper }}</span>
+            <h1 class="text-3xl md:text-4xl font-bold text-white mb-4" itemprop="headline">{{ post.title }}</h1>
+            <div class="flex items-center gap-4 text-sm text-gray-500">
+                <span>{{ post.source_name }}</span>
+                <span>{{ post.published_at|formatdate }}</span>
+                <span>{{ post.view_count or 0 }} views</span>
+            </div>
+        </div>
+
+        <!-- Image -->
+        {% if post.local_image_path %}
+        <div class="mb-8 rounded-xl overflow-hidden">
+            <img src="/{{ post.local_image_path }}" alt="{{ post.title }}" class="w-full" itemprop="image" loading="eager" fetchpriority="high" width="800" height="450">
+        </div>
+        {% endif %}
+
+        <!-- Content -->
+        <div class="prose prose-invert prose-lg max-w-none mb-8">
+            <p>{{ post.summary }}</p>
+            <a href="{{ post.content_url }}" target="_blank" rel="noopener noreferrer"
+               class="inline-flex items-center gap-2 px-6 py-3 bg-primary-500 hover:bg-primary-600 rounded-xl text-white font-semibold transition mt-4">
+                Read Full Article ↗
+            </a>
+        </div>
+
+        <!-- Tags -->
+        {% if post.tags %}
+        <div class="flex flex-wrap gap-2 mb-8">
+            {% for tag in post.tags %}
+            <span class="px-3 py-1 text-xs rounded-full bg-surface-700 text-gray-300 border border-white/5">{{ tag }}</span>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <!-- Share -->
+        <div class="flex items-center gap-3 mb-8 py-4 border-t border-b border-white/5">
+            <span class="text-sm text-gray-500">Share:</span>
+            <a href="https://twitter.com/intent/tweet?text={{ post.title|urlencode }}&url={{ seo.canonical_url|urlencode }}" target="_blank" rel="noopener"
+               class="px-4 py-2 rounded-lg bg-surface-700 text-sm text-gray-300 hover:bg-primary-500/20 hover:text-primary-300 transition">Twitter/X</a>
+            <a href="https://www.linkedin.com/shareArticle?mini=true&url={{ seo.canonical_url|urlencode }}&title={{ post.title|urlencode }}" target="_blank" rel="noopener"
+               class="px-4 py-2 rounded-lg bg-surface-700 text-sm text-gray-300 hover:bg-blue-500/20 hover:text-blue-300 transition">LinkedIn</a>
+            <button onclick="navigator.clipboard.writeText('{{ seo.canonical_url }}');this.textContent='Copied!';setTimeout(()=>this.textContent='Copy Link',2000)"
+                    class="px-4 py-2 rounded-lg bg-surface-700 text-sm text-gray-300 hover:bg-green-500/20 hover:text-green-300 transition">Copy Link</button>
+        </div>
+
+        <!-- FAQ -->
+        {% if post.faq_data %}
+        <section class="mb-8">
+            <h2 class="text-xl font-bold text-white mb-4">Frequently Asked Questions</h2>
+            {% for faq in post.faq_data %}
+            <details class="mb-3 bg-surface-800 rounded-xl border border-white/5 overflow-hidden group">
+                <summary class="px-5 py-4 cursor-pointer font-medium text-gray-200 hover:text-primary-300 transition flex items-center justify-between">
+                    {{ faq.q or faq.question }}
+                    <svg class="w-5 h-5 transform group-open:rotate-180 transition-transform text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+                </summary>
+                <div class="px-5 pb-4 text-gray-400 text-sm">{{ faq.a or faq.answer }}</div>
+            </details>
+            {% endfor %}
+        </section>
+        {% endif %}
+    </article>
+
+    <!-- Related Posts -->
+    {% if related %}
+    <section class="mt-12">
+        <h2 class="text-xl font-bold text-white mb-6">Related Posts</h2>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            {% for r in related %}
+            <a href="/post/{{ r.slug }}" class="group block bg-surface-800 rounded-xl border border-white/5 overflow-hidden hover:border-primary-500/30 transition">
+                {% if r.local_image_path %}
+                <img src="/{{ r.local_image_path }}" alt="{{ r.title }}" class="w-full aspect-video object-cover" loading="lazy" width="400" height="225">
+                {% endif %}
+                <div class="p-4">
+                    <h3 class="text-sm font-semibold text-gray-200 group-hover:text-primary-300 transition line-clamp-2">{{ r.title }}</h3>
+                    <div class="text-xs text-gray-500 mt-2">{{ r.published_at|timeago }}</div>
+                </div>
+            </a>
+            {% endfor %}
+        </div>
+    </section>
+    {% endif %}
+</div>
+{% endblock %}

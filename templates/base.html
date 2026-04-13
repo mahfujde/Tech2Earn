@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <!-- SEO Meta -->
+    <title>{{ seo.title if seo else site_name }}</title>
+    <meta name="description" content="{{ seo.meta_description if seo else site_description }}">
+    <meta name="keywords" content="{{ seo.keywords if seo else '' }}">
+    <meta name="robots" content="{{ seo.robots if seo else 'index,follow' }}">
+    <link rel="canonical" href="{{ seo.canonical_url if seo else site_url }}">
+
+    <!-- Hreflang -->
+    <link rel="alternate" hreflang="en" href="{{ seo.canonical_url if seo else site_url }}">
+    <link rel="alternate" hreflang="x-default" href="{{ seo.canonical_url if seo else site_url }}">
+
+    <!-- Open Graph -->
+    <meta property="og:title" content="{{ seo.og_title if seo else site_name }}">
+    <meta property="og:description" content="{{ seo.og_description if seo else site_description }}">
+    <meta property="og:image" content="{{ seo.og_image if seo else '' }}">
+    <meta property="og:image:width" content="{{ seo.og_image_width if seo else '1200' }}">
+    <meta property="og:image:height" content="{{ seo.og_image_height if seo else '630' }}">
+    <meta property="og:type" content="{{ seo.og_type if seo else 'website' }}">
+    <meta property="og:url" content="{{ seo.og_url if seo else site_url }}">
+    <meta property="og:site_name" content="{{ seo.og_site_name if seo else site_name }}">
+    <meta property="og:locale" content="en_US">
+
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="{{ seo.twitter_card if seo else 'summary_large_image' }}">
+    <meta name="twitter:site" content="{{ seo.twitter_site if seo else twitter_handle }}">
+    <meta name="twitter:title" content="{{ seo.twitter_title if seo else site_name }}">
+    <meta name="twitter:description" content="{{ seo.twitter_description if seo else site_description }}">
+    <meta name="twitter:image" content="{{ seo.twitter_image if seo else '' }}">
+
+    {% if seo and seo.article_published %}
+    <meta property="article:published_time" content="{{ seo.article_published }}">
+    {% endif %}
+    {% if seo and seo.article_modified %}
+    <meta property="article:modified_time" content="{{ seo.article_modified }}">
+    {% endif %}
+    {% if seo and seo.article_section %}
+    <meta property="article:section" content="{{ seo.article_section }}">
+    {% endif %}
+    {% if seo and seo.article_tags %}
+    {% for tag in seo.article_tags %}
+    <meta property="article:tag" content="{{ tag }}">
+    {% endfor %}
+    {% endif %}
+
+    <!-- AI SEO question meta -->
+    {% if post and post.target_questions %}
+    {% for q in post.target_questions %}
+    <meta name="ai-question" content="{{ q }}">
+    {% endfor %}
+    {% endif %}
+
+    <!-- Theme -->
+    <meta name="theme-color" content="#6366f1">
+    <meta name="color-scheme" content="dark light">
+
+    <!-- Preconnect -->
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+    <link rel="preconnect" href="https://fonts.googleapis.com" crossorigin>
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'sans-serif'] },
+                    colors: {
+                        primary: { 50:'#eef2ff',100:'#e0e7ff',200:'#c7d2fe',300:'#a5b4fc',400:'#818cf8',500:'#6366f1',600:'#4f46e5',700:'#4338ca',800:'#3730a3',900:'#312e81' },
+                        surface: { 50:'#f8fafc',100:'#f1f5f9',200:'#e2e8f0',700:'#1e293b',800:'#0f172a',900:'#020617' },
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/custom.css') }}">
+
+    <!-- RSS Feeds -->
+    <link rel="alternate" type="application/rss+xml" title="{{ site_name }} Feed" href="/feed.xml">
+    <link rel="alternate" type="application/rss+xml" title="{{ site_name }} Blog Feed" href="/blog/feed.xml">
+
+    <!-- JSON-LD -->
+    {% if jsonld %}
+    {% if jsonld is iterable and jsonld is not string %}
+    {% for ld in jsonld %}
+    <script type="application/ld+json">{{ ld|tojson_safe }}</script>
+    {% endfor %}
+    {% else %}
+    <script type="application/ld+json">{{ jsonld|tojson_safe }}</script>
+    {% endif %}
+    {% endif %}
+    {% if article_ld %}
+    <script type="application/ld+json">{{ article_ld|tojson_safe }}</script>
+    {% endif %}
+    {% if faq_ld %}
+    <script type="application/ld+json">{{ faq_ld|tojson_safe }}</script>
+    {% endif %}
+    {% if breadcrumb %}
+    <script type="application/ld+json">{{ breadcrumb|tojson_safe }}</script>
+    {% endif %}
+    {% if entity_ld %}
+    <script type="application/ld+json">{{ entity_ld|tojson_safe }}</script>
+    {% endif %}
+    {% if collection_ld %}
+    <script type="application/ld+json">{{ collection_ld|tojson_safe }}</script>
+    {% endif %}
+
+    {% if ga_id %}
+    <script async src="https://www.googletagmanager.com/gtag/js?id={{ ga_id }}"></script>
+    <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','{{ ga_id }}');</script>
+    {% endif %}
+
+    {% block head %}{% endblock %}
+</head>
+<body class="bg-surface-900 text-gray-100 font-sans min-h-screen flex flex-col" x-data="{ mobileNav: false, showSubscribe: !localStorage.getItem('t2e_sub_dismissed') }">
+
+    <!-- Reading Progress Bar -->
+    <div id="reading-progress" class="fixed top-0 left-0 h-[3px] bg-gradient-to-r from-primary-500 to-purple-500 z-[100] transition-all duration-150" style="width: 0%"></div>
+
+    <!-- Subscribe Top Bar -->
+    <div x-show="showSubscribe" x-transition class="bg-gradient-to-r from-primary-600 to-purple-600 text-white py-2 px-4 text-center text-sm relative">
+        <form class="inline-flex items-center gap-2 flex-wrap justify-center" hx-post="/subscribe" hx-swap="innerHTML" hx-target="#sub-bar-msg">
+            <span class="font-medium">🚀 Get the latest tech news in your inbox</span>
+            <input type="email" name="email" placeholder="your@email.com" required
+                   class="px-3 py-1 rounded-md bg-white/20 border border-white/30 text-white placeholder-white/60 text-sm focus:outline-none focus:ring-2 focus:ring-white/50 w-48">
+            <input type="text" name="website" style="display:none" tabindex="-1" autocomplete="off">
+            <input type="hidden" name="source_page" value="topbar">
+            <button type="submit" class="px-4 py-1 bg-white text-primary-600 rounded-md text-sm font-semibold hover:bg-gray-100 transition">Subscribe</button>
+            <span id="sub-bar-msg" class="text-xs"></span>
+        </form>
+        <button @click="showSubscribe=false; localStorage.setItem('t2e_sub_dismissed','1')"
+                class="absolute right-2 top-1/2 -translate-y-1/2 text-white/70 hover:text-white text-lg">&times;</button>
+    </div>
+
+    <!-- Navigation — Apple-Style -->
+    <nav class="apple-nav sticky top-0 z-50 border-b border-white/[0.04]">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6">
+            <div class="flex items-center justify-between h-11">
+                <!-- Logo — upload your logo to: static/images/logo.png -->
+                <a href="/" class="flex items-center gap-2 shrink-0 group">
+                    <img src="{{ url_for('static', filename='images/logo.png') }}" alt="{{ site_name }}" class="h-6 w-auto opacity-90 group-hover:opacity-100 transition" onerror="this.style.display='none'">
+                    <span class="text-sm font-semibold text-white/90 tracking-tight">Tech2Earn</span>
+                </a>
+
+                <!-- Desktop Nav — All links flat -->
+                <div class="hidden lg:flex items-center gap-4">
+                    <a href="/" class="nav-link">Home</a>
+                    <a href="/category/ai" class="nav-link">AI</a>
+                    <a href="/category/crypto" class="nav-link">Crypto</a>
+                    <a href="/category/cyber" class="nav-link">Security</a>
+                    <a href="/category/earn" class="nav-link">Earn</a>
+                    <a href="/category/entertainment" class="nav-link">Entertainment</a>
+                    <a href="/category/social" class="nav-link">Viral</a>
+                    <a href="/category/deals" class="nav-link">Deals</a>
+                    <a href="/tools" class="nav-link">Tools</a>
+                    <a href="/blog" class="nav-link">Blog</a>
+                    <a href="/search" class="nav-link" aria-label="Search">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+                    </a>
+                </div>
+
+                <!-- Mobile Menu Button -->
+                <button @click="mobileNav = !mobileNav" class="lg:hidden p-1.5 rounded-md hover:bg-white/[0.08] transition" aria-label="Menu">
+                    <svg class="w-5 h-5 text-white/80" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path x-show="!mobileNav" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 6h16M4 12h16M4 18h16"></path>
+                        <path x-show="mobileNav" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
+                </button>
+            </div>
+
+            <!-- Mobile Nav -->
+            <div x-show="mobileNav" x-transition:enter="transition ease-out duration-200"
+                 x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100"
+                 x-transition:leave="transition ease-in duration-150"
+                 x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0"
+                 class="lg:hidden pb-6 pt-2">
+                <a href="/" class="mobile-nav-link">Home</a>
+                <a href="/category/ai" class="mobile-nav-link">AI</a>
+                <a href="/category/crypto" class="mobile-nav-link">Crypto</a>
+                <a href="/category/cyber" class="mobile-nav-link">Security</a>
+                <a href="/category/earn" class="mobile-nav-link">Earn</a>
+                <a href="/category/entertainment" class="mobile-nav-link">Entertainment</a>
+                <a href="/category/social" class="mobile-nav-link">Viral</a>
+                <a href="/category/deals" class="mobile-nav-link">Deals</a>
+                <div class="border-t border-white/[0.06] my-3 mx-4"></div>
+                <a href="/tools" class="mobile-nav-link">Tools</a>
+                <a href="/blog" class="mobile-nav-link">Blog</a>
+                <a href="/search" class="mobile-nav-link">Search</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Flash Messages -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+    <div class="max-w-7xl mx-auto px-4 mt-4">
+        {% for category, message in messages %}
+        <div class="px-4 py-3 rounded-lg mb-2 {{ 'bg-green-500/20 text-green-300 border border-green-500/30' if category == 'success' else 'bg-red-500/20 text-red-300 border border-red-500/30' if category == 'danger' else 'bg-yellow-500/20 text-yellow-300 border border-yellow-500/30' }}"
+             x-data="{ show: true }" x-show="show" x-init="setTimeout(() => show = false, 5000)">
+            {{ message }}
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+    {% endwith %}
+
+    <!-- Main Content -->
+    <main class="flex-1">
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-surface-800 border-t border-white/5 mt-16">
+        <div class="max-w-7xl mx-auto px-4 py-12">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <!-- Brand + Social -->
+                <div>
+                    <a href="/" class="flex items-center gap-2 mb-4">
+                        <img src="{{ url_for('static', filename='images/logo.png') }}" alt="{{ site_name }}" class="h-8 w-auto" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+                        <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-primary-500 to-purple-500 items-center justify-center text-white font-bold" style="display:none">T</div>
+                        <span class="text-lg font-bold bg-gradient-to-r from-primary-400 to-purple-400 bg-clip-text text-transparent">Tech2Earn</span>
+                    </a>
+                    <p class="text-gray-400 text-sm max-w-sm mb-5">{{ site_description }}</p>
+
+                    <!-- Social Media Icons -->
+                    <div class="flex items-center gap-3">
+                        <a href="https://www.facebook.com/techtwoearn" target="_blank" rel="noopener noreferrer" class="w-9 h-9 rounded-lg bg-white/5 hover:bg-blue-600/20 flex items-center justify-center text-gray-400 hover:text-blue-400 transition-all" title="Facebook">
+                            <svg class="w-4.5 h-4.5" fill="currentColor" viewBox="0 0 24 24"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>
+                        </a>
+                        <a href="https://twitter.com/TechtwoEarn" target="_blank" rel="noopener noreferrer" class="w-9 h-9 rounded-lg bg-white/5 hover:bg-sky-500/20 flex items-center justify-center text-gray-400 hover:text-sky-400 transition-all" title="Twitter/X">
+                            <svg class="w-4.5 h-4.5" fill="currentColor" viewBox="0 0 24 24"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+                        </a>
+                        <a href="https://www.instagram.com/techtwoearn" target="_blank" rel="noopener noreferrer" class="w-9 h-9 rounded-lg bg-white/5 hover:bg-pink-500/20 flex items-center justify-center text-gray-400 hover:text-pink-400 transition-all" title="Instagram">
+                            <svg class="w-4.5 h-4.5" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z"/></svg>
+                        </a>
+                        <a href="https://www.youtube.com/@TechtuEarn" target="_blank" rel="noopener noreferrer" class="w-9 h-9 rounded-lg bg-white/5 hover:bg-red-500/20 flex items-center justify-center text-gray-400 hover:text-red-400 transition-all" title="YouTube">
+                            <svg class="w-4.5 h-4.5" fill="currentColor" viewBox="0 0 24 24"><path d="M23.498 6.186a3.016 3.016 0 00-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 00.502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 002.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 002.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
+                        </a>
+                        <a href="https://www.tiktok.com/@techtwoearn" target="_blank" rel="noopener noreferrer" class="w-9 h-9 rounded-lg bg-white/5 hover:bg-cyan-400/20 flex items-center justify-center text-gray-400 hover:text-cyan-400 transition-all" title="TikTok">
+                            <svg class="w-4.5 h-4.5" fill="currentColor" viewBox="0 0 24 24"><path d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z"/></svg>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Categories -->
+                <div>
+                    <h3 class="text-sm font-semibold text-gray-300 uppercase tracking-wider mb-4">Categories</h3>
+                    <ul class="space-y-2 text-sm">
+                        <li><a href="/category/ai" class="text-gray-400 hover:text-primary-400 transition">Artificial Intelligence</a></li>
+                        <li><a href="/category/crypto" class="text-gray-400 hover:text-primary-400 transition">Cryptocurrency</a></li>
+                        <li><a href="/category/cyber" class="text-gray-400 hover:text-primary-400 transition">Cybersecurity</a></li>
+                        <li><a href="/category/earn" class="text-gray-400 hover:text-primary-400 transition">💰 Earn Money</a></li>
+                        <li><a href="/category/entertainment" class="text-gray-400 hover:text-primary-400 transition">Entertainment</a></li>
+                        <li><a href="/category/social" class="text-gray-400 hover:text-primary-400 transition">🔥 Trending</a></li>
+                    </ul>
+                </div>
+
+                <!-- Quick Links -->
+                <div>
+                    <h3 class="text-sm font-semibold text-gray-300 uppercase tracking-wider mb-4">Quick Links</h3>
+                    <ul class="space-y-2 text-sm">
+                        <li><a href="/tools" class="text-gray-400 hover:text-primary-400 transition">🔧 Tools Directory</a></li>
+                        <li><a href="/category/github" class="text-gray-400 hover:text-primary-400 transition">GitHub Trending</a></li>
+                        <li><a href="/blog" class="text-gray-400 hover:text-primary-400 transition">Blog</a></li>
+                        <li><a href="/search" class="text-gray-400 hover:text-primary-400 transition">Search</a></li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Disclaimer -->
+            <div class="border-t border-white/5 mt-8 pt-6">
+                <p class="text-[11px] text-gray-600 leading-relaxed max-w-4xl mx-auto text-center mb-4">Disclaimer: Tech2Earn is a content aggregation platform. We do not claim ownership of third-party content. All trademarks, logos, and content belong to their respective owners. Information provided is for educational and informational purposes only and should not be construed as financial, legal, or professional advice. We are not responsible for the accuracy, completeness, or reliability of any third-party content displayed on this site.</p>
+                <p class="text-center text-sm text-gray-500">&copy; {{ current_year }} {{ site_name }}. Built with ❤️ for tech enthusiasts.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Alpine.js -->
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    <!-- HTMX -->
+    <script src="https://unpkg.com/htmx.org@1.9.12" defer></script>
+    <!-- Custom JS -->
+    <script src="{{ url_for('static', filename='js/app.js') }}" defer></script>
+
+    {% block scripts %}{% endblock %}
+</body>
+</html>

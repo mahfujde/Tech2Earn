@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Blog Manager | Tech2Earn Admin</title><meta name="robots" content="noindex,nofollow"><script src="https://cdn.tailwindcss.com"></script><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"><style>body{font-family:'Inter',sans-serif}</style></head>
+<body class="bg-gray-950 text-gray-100 min-h-screen">
+<nav class="bg-gray-900 border-b border-white/5"><div class="max-w-7xl mx-auto px-4 flex items-center justify-between h-14"><div class="flex items-center gap-6"><a href="/admin" class="text-lg font-bold text-indigo-400">T2E Admin</a><a href="/admin" class="text-sm text-gray-400 hover:text-white">Dashboard</a><a href="/admin/posts" class="text-sm text-gray-400 hover:text-white">Posts</a><a href="/admin/blog" class="text-sm text-white font-medium">Blog</a><a href="/admin/email/subscribers" class="text-sm text-gray-400 hover:text-white">Email</a><a href="/admin/sources" class="text-sm text-gray-400 hover:text-white">Sources</a><a href="/admin/logs" class="text-sm text-gray-400 hover:text-white">Logs</a></div><div class="flex items-center gap-4"><a href="/" class="text-sm text-gray-500 hover:text-white" target="_blank">View Site ↗</a><a href="/admin/logout" class="text-sm text-red-400 hover:text-red-300">Logout</a></div></div></nav>
+{% with messages = get_flashed_messages(with_categories=true) %}{% if messages %}<div class="max-w-7xl mx-auto px-4 mt-4">{% for cat, msg in messages %}<div class="px-4 py-3 rounded-lg mb-2 {{ 'bg-green-500/20 text-green-300' if cat == 'success' else 'bg-red-500/20 text-red-300' }} border border-white/5 text-sm">{{ msg }}</div>{% endfor %}</div>{% endif %}{% endwith %}
+<div class="max-w-7xl mx-auto px-4 py-8">
+    <div class="flex items-center justify-between mb-6">
+        <h1 class="text-2xl font-bold">Blog Posts</h1>
+        <div class="flex gap-3">
+            <a href="/admin/blog/media" class="px-4 py-2 bg-gray-800 text-gray-300 text-sm rounded-lg hover:bg-gray-700 transition">📁 Media</a>
+            <a href="/admin/blog/new" class="px-4 py-2 bg-indigo-500 hover:bg-indigo-600 text-white text-sm rounded-lg transition">+ New Post</a>
+        </div>
+    </div>
+    <!-- Filters -->
+    <div class="flex gap-2 mb-4">
+        <a href="/admin/blog" class="px-3 py-1.5 text-sm rounded-lg {{ 'bg-indigo-500 text-white' if not current_status else 'bg-gray-800 text-gray-300 hover:bg-gray-700' }} transition">All</a>
+        {% for s in ['draft','published','scheduled'] %}
+        <a href="/admin/blog?status={{ s }}" class="px-3 py-1.5 text-sm rounded-lg {{ 'bg-indigo-500 text-white' if current_status == s else 'bg-gray-800 text-gray-300 hover:bg-gray-700' }} transition">{{ s|title }}</a>
+        {% endfor %}
+    </div>
+    <div class="bg-gray-900 rounded-xl border border-white/5 overflow-hidden">
+        <table class="w-full text-sm">
+            <thead><tr class="border-b border-white/5 text-gray-500 text-xs uppercase"><th class="px-4 py-3 text-left">Title</th><th class="px-4 py-3">Category</th><th class="px-4 py-3">Status</th><th class="px-4 py-3">Views</th><th class="px-4 py-3">Published</th><th class="px-4 py-3">Actions</th></tr></thead>
+            <tbody>
+                {% for post in posts %}
+                <tr class="border-b border-white/5 hover:bg-white/5">
+                    <td class="px-4 py-3"><a href="/admin/blog/edit/{{ post.id }}" class="text-gray-200 hover:text-indigo-400 transition">{{ post.title }}</a></td>
+                    <td class="px-4 py-3 text-center"><span class="px-2 py-0.5 text-xs rounded bg-gray-800">{{ post.category }}</span></td>
+                    <td class="px-4 py-3 text-center"><span class="px-2 py-0.5 text-xs rounded {{ 'bg-green-500/20 text-green-300' if post.status == 'published' else 'bg-yellow-500/20 text-yellow-300' if post.status == 'draft' else 'bg-blue-500/20 text-blue-300' }}">{{ post.status }}</span></td>
+                    <td class="px-4 py-3 text-center text-gray-500">{{ post.view_count or 0 }}</td>
+                    <td class="px-4 py-3 text-center text-gray-500 whitespace-nowrap">{{ post.published_at|formatdate if post.published_at else '—' }}</td>
+                    <td class="px-4 py-3 text-center">
+                        <div class="flex gap-2 justify-center">
+                            <a href="/admin/blog/edit/{{ post.id }}" class="text-xs text-gray-500 hover:text-indigo-400">✏️</a>
+                            {% if post.status == 'published' %}<a href="/blog/{{ post.slug }}" target="_blank" class="text-xs text-gray-500 hover:text-green-400">👁</a>{% endif %}
+                            <form method="POST" action="/admin/blog/delete/{{ post.id }}" onsubmit="return confirm('Delete?')"><button class="text-xs text-gray-500 hover:text-red-400">🗑</button></form>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% if not posts %}<div class="text-center py-16 text-gray-500"><p>No blog posts yet.</p><a href="/admin/blog/new" class="text-indigo-400 hover:underline mt-2 inline-block">Create your first post →</a></div>{% endif %}
+    {% if pagination and pagination.pages > 1 %}<div class="flex justify-center gap-2 mt-6">{% if pagination.has_prev %}<a href="/admin/blog?page={{ pagination.prev_num }}" class="px-3 py-1 rounded bg-gray-800 text-gray-300 text-sm">← Prev</a>{% endif %}<span class="px-3 py-1 text-gray-500 text-sm">{{ pagination.page }}/{{ pagination.pages }}</span>{% if pagination.has_next %}<a href="/admin/blog?page={{ pagination.next_num }}" class="px-3 py-1 rounded bg-gray-800 text-gray-300 text-sm">Next →</a>{% endif %}</div>{% endif %}
+</div>
+</body></html>

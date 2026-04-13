@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 py-8">
+    <!-- Breadcrumb -->
+    <nav class="text-sm text-gray-500 mb-6" aria-label="Breadcrumb">
+        <a href="/" class="hover:text-primary-400 transition">Home</a>
+        <span class="mx-2">›</span>
+        <span class="text-gray-400">{{ category_title if category_title else category|title }}</span>
+    </nav>
+
+    <h1 class="text-3xl font-bold text-white mb-2">{{ category_title if category_title else category|title }}</h1>
+
+    {% if quick_answer %}
+    <div class="quick-answer bg-primary-500/10 border border-primary-500/20 rounded-xl p-4 mb-6" itemscope itemtype="https://schema.org/Answer">
+        <strong class="text-primary-300">Quick Answer:</strong>
+        <span itemprop="text" class="text-gray-300">{{ quick_answer }}</span>
+    </div>
+    {% endif %}
+
+    {% if category_description %}
+    <p class="text-gray-400 mb-8 max-w-3xl">{{ category_description }}</p>
+    {% endif %}
+
+    <!-- Related entities -->
+    {% if related_entities %}
+    <div class="flex flex-wrap gap-2 mb-6">
+        {% for e in related_entities %}
+        <a href="/entity/{{ e.slug }}" class="px-3 py-1 text-xs rounded-full bg-surface-700 text-gray-300 border border-white/5 hover:border-primary-500/30 hover:text-primary-300 transition">{{ e.name }}</a>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- Posts Grid -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
+        {% for post in posts %}
+        <article class="group bg-surface-800 rounded-xl border border-white/5 overflow-hidden hover:border-primary-500/30 transition-all duration-300">
+            {% if post.local_image_path %}
+            <a href="/post/{{ post.slug }}" class="block aspect-video overflow-hidden">
+                <img src="/{{ post.local_image_path }}" alt="{{ post.title }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" loading="lazy" width="400" height="225">
+            </a>
+            {% endif %}
+            <div class="p-5">
+                <a href="/post/{{ post.slug }}">
+                    <h3 class="text-lg font-semibold text-white mb-2 group-hover:text-primary-300 transition-colors line-clamp-2">{{ post.title }}</h3>
+                </a>
+                <p class="text-gray-400 text-sm line-clamp-2 mb-3">{{ post.summary }}</p>
+                <div class="flex items-center justify-between text-xs text-gray-500">
+                    <span>{{ post.source_name }}</span>
+                    <span>{{ post.published_at|timeago }}</span>
+                </div>
+            </div>
+        </article>
+        {% endfor %}
+    </div>
+
+    <!-- Blog posts if entity/topic page -->
+    {% if blog_posts %}
+    <section class="mt-8">
+        <h2 class="text-xl font-bold text-white mb-4">Blog Posts</h2>
+        <div class="space-y-4">
+            {% for bp in blog_posts %}
+            <a href="/blog/{{ bp.slug }}" class="block bg-surface-800 rounded-xl border border-white/5 p-5 hover:border-primary-500/30 transition group">
+                <h3 class="text-lg font-semibold text-white group-hover:text-primary-300 transition">{{ bp.title }}</h3>
+                <p class="text-gray-400 text-sm mt-1 line-clamp-2">{{ bp.excerpt }}</p>
+                <div class="text-xs text-gray-500 mt-2">{{ bp.reading_time_minutes }} min read · {{ bp.published_at|formatdate }}</div>
+            </a>
+            {% endfor %}
+        </div>
+    </section>
+    {% endif %}
+
+    <!-- Pagination -->
+    {% if pagination %}
+    <div class="flex justify-center gap-2 mt-8">
+        {% if pagination.has_prev %}
+        <a href="?page={{ pagination.prev_num }}" class="px-4 py-2 rounded-lg bg-surface-700 text-gray-300 hover:bg-primary-500/20 transition">← Previous</a>
+        {% endif %}
+        <span class="px-4 py-2 text-gray-500">Page {{ pagination.page }} of {{ pagination.pages }}</span>
+        {% if pagination.has_next %}
+        <a href="?page={{ pagination.next_num }}" class="px-4 py-2 rounded-lg bg-surface-700 text-gray-300 hover:bg-primary-500/20 transition">Next →</a>
+        {% endif %}
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

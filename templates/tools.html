@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 py-8">
+    <!-- Header -->
+    <div class="text-center mb-12">
+        <h1 class="text-4xl font-bold bg-gradient-to-r from-primary-400 to-purple-400 bg-clip-text text-transparent mb-4">🔧 Tech Tools Directory</h1>
+        <p class="text-gray-400 text-lg max-w-2xl mx-auto">Curated collection of the best AI, cybersecurity, developer, crypto, and productivity tools — all with direct download links.</p>
+    </div>
+
+    <!-- Category Filter + Tool Cards (shared Alpine scope) -->
+    <div x-data="{ activeTab: 'all' }">
+        <div class="flex flex-wrap gap-2 justify-center mb-10">
+            <button @click="activeTab = 'all'" :class="activeTab === 'all' ? 'bg-indigo-500/20 text-indigo-300 border-indigo-500/30' : 'bg-white/5 text-gray-400 hover:bg-white/10 hover:text-white border-transparent'" class="px-4 py-2 text-sm rounded-lg border transition-all">All Tools</button>
+            {% for cat in tool_categories %}
+            <button @click="activeTab = '{{ cat.id }}'" :class="activeTab === '{{ cat.id }}' ? 'bg-indigo-500/20 text-indigo-300 border-indigo-500/30' : 'bg-white/5 text-gray-400 hover:bg-white/10 hover:text-white border-transparent'" class="px-4 py-2 text-sm rounded-lg border transition-all">{{ cat.icon }} {{ cat.name }}</button>
+            {% endfor %}
+        </div>
+
+        <!-- Tool Cards -->
+        {% for cat in tool_categories %}
+        <div x-show="activeTab === 'all' || activeTab === '{{ cat.id }}'" x-transition class="mb-12">
+            <h2 class="text-xl font-bold text-white mb-6 flex items-center gap-2">
+                <span class="text-2xl">{{ cat.icon }}</span> {{ cat.name }}
+                <span class="text-sm font-normal text-gray-500 ml-2">{{ cat.tools|length }} tools</span>
+            </h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+                {% for tool in cat.tools %}
+                <a href="{{ tool.url }}" target="_blank" rel="noopener noreferrer"
+                   class="group bg-surface-800 rounded-xl border border-white/5 p-5 hover:border-primary-500/30 hover:shadow-lg hover:shadow-primary-500/5 transition-all duration-300 block">
+                    <div class="flex items-start gap-3 mb-3">
+                        <span class="text-2xl shrink-0">{{ tool.icon }}</span>
+                        <div class="min-w-0">
+                            <h3 class="font-semibold text-white group-hover:text-indigo-400 transition truncate">{{ tool.name }}</h3>
+                            <span class="text-xs text-gray-500">{{ tool.type }}</span>
+                        </div>
+                    </div>
+                    <p class="text-sm text-gray-400 line-clamp-2 mb-3">{{ tool.desc }}</p>
+                    <div class="flex items-center justify-between">
+                        <div class="flex gap-1.5 flex-wrap">
+                            {% for tag in tool.tags[:3] %}
+                            <span class="text-[10px] px-1.5 py-0.5 rounded bg-white/5 text-gray-500">{{ tag }}</span>
+                            {% endfor %}
+                        </div>
+                        <span class="text-xs text-indigo-400 group-hover:translate-x-0.5 transition-transform">{{ tool.price }} →</span>
+                    </div>
+                </a>
+                {% endfor %}
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- SEO footer text -->
+    <div class="mt-16 text-center">
+        <p class="text-sm text-gray-600 max-w-2xl mx-auto">This tools directory is maintained by the Tech2Earn team. All links point to official websites. We do not host or distribute any software. Tools are listed for informational purposes only.</p>
+    </div>
+</div>
+{% endblock %}

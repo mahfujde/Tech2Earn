@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard | Tech2Earn</title><meta name="robots" content="noindex,nofollow">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>body{font-family:'Inter',sans-serif}</style>
+</head>
+<body class="bg-gray-950 text-gray-100 min-h-screen">
+    <!-- Admin Nav -->
+    <nav class="bg-gray-900 border-b border-white/5">
+        <div class="max-w-7xl mx-auto px-4 flex items-center justify-between h-14">
+            <div class="flex items-center gap-6">
+                <a href="/admin" class="text-lg font-bold text-indigo-400">T2E Admin</a>
+                <a href="/admin" class="text-sm text-white font-medium">Dashboard</a>
+                <a href="/admin/posts" class="text-sm text-gray-400 hover:text-white transition">Posts</a>
+                <a href="/admin/tools" class="text-sm text-gray-400 hover:text-white transition">Tools</a>
+                <a href="/admin/blog" class="text-sm text-gray-400 hover:text-white transition">Blog</a>
+                <a href="/admin/email/subscribers" class="text-sm text-gray-400 hover:text-white transition">Email</a>
+                <a href="/admin/sources" class="text-sm text-gray-400 hover:text-white transition">Sources</a>
+                <a href="/admin/settings" class="text-sm text-gray-400 hover:text-white transition">Settings</a>
+                <a href="/admin/logs" class="text-sm text-gray-400 hover:text-white transition">Logs</a>
+            </div>
+            <div class="flex items-center gap-4">
+                <a href="/" class="text-sm text-gray-500 hover:text-white transition" target="_blank">View Site ↗</a>
+                <a href="/admin/logout" class="text-sm text-red-400 hover:text-red-300 transition">Logout</a>
+            </div>
+        </div>
+    </nav>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}{% if messages %}<div class="max-w-7xl mx-auto px-4 mt-4">{% for cat, msg in messages %}<div class="px-4 py-3 rounded-lg mb-2 {{ 'bg-green-500/20 text-green-300' if cat == 'success' else 'bg-red-500/20 text-red-300' }} border border-white/5 text-sm">{{ msg }}</div>{% endfor %}</div>{% endif %}{% endwith %}
+
+    <div class="max-w-7xl mx-auto px-4 py-8">
+        <!-- Header with Quick Actions -->
+        <div class="flex items-center justify-between mb-8" x-data="{ agentPanel: false }">
+            <h1 class="text-2xl font-bold">Dashboard</h1>
+            <div class="flex gap-3">
+                <a href="/admin/posts/create" class="px-4 py-2 bg-indigo-500 hover:bg-indigo-600 text-white text-sm rounded-lg transition flex items-center gap-2">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
+                    New Post
+                </a>
+
+                <!-- Run Agents Dropdown — Fixed: x-data on parent, @click.outside works -->
+                <div class="relative">
+                    <button @click="agentPanel = !agentPanel" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-sm rounded-lg transition flex items-center gap-2">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                        Run Agents
+                        <svg class="w-3 h-3 transition-transform" :class="agentPanel && 'rotate-180'" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                    </button>
+                    <div x-show="agentPanel" x-cloak
+                         @click.outside="agentPanel = false"
+                         x-transition:enter="transition ease-out duration-150"
+                         x-transition:enter-start="opacity-0 -translate-y-1"
+                         x-transition:enter-end="opacity-100 translate-y-0"
+                         x-transition:leave="transition ease-in duration-100"
+                         x-transition:leave-start="opacity-100"
+                         x-transition:leave-end="opacity-0"
+                         class="absolute right-0 mt-2 w-64 bg-gray-900 border border-white/10 rounded-xl shadow-2xl py-3 px-4 z-50">
+                        <form method="POST" action="/admin/run-agents" x-data="{ selectAll: true }">
+                            <p class="text-xs text-gray-500 uppercase tracking-wider mb-2">Select Agents to Run</p>
+                            <label class="flex items-center gap-2 py-1.5 text-sm text-white cursor-pointer border-b border-white/5 mb-2">
+                                <input type="checkbox" name="agents[]" value="all" x-model="selectAll" class="rounded border-gray-600 bg-gray-800 text-emerald-500"> <strong>All Agents</strong>
+                            </label>
+                            <div class="space-y-1.5 max-h-64 overflow-y-auto" :class="selectAll && 'opacity-40 pointer-events-none'">
+                                <label class="flex items-center gap-2 py-0.5 text-sm text-gray-300 cursor-pointer"><input type="checkbox" name="agents[]" value="NewsAgent" class="rounded border-gray-600 bg-gray-800 text-emerald-500"> 📰 News Agent</label>
+                                <label class="flex items-center gap-2 py-0.5 text-sm text-gray-300 cursor-pointer"><input type="checkbox" name="agents[]" value="RedditAgent" class="rounded border-gray-600 bg-gray-800 text-emerald-500"> 🤖 Reddit Agent</label>
+                                <label class="flex items-center gap-2 py-0.5 text-sm text-gray-300 cursor-pointer"><input type="checkbox" name="agents[]" value="VideoAgent" class="rounded border-gray-600 bg-gray-800 text-emerald-500"> 📺 Video Agent</label>
+                                <label class="flex items-center gap-2 py-0.5 text-sm text-gray-300 cursor-pointer"><input type="checkbox" name="agents[]" value="GitHubAgent" class="rounded border-gray-600 bg-gray-800 text-emerald-500"> ⚡ GitHub Agent</label>
+                                <label class="flex items-center gap-2 py-0.5 text-sm text-gray-300 cursor-pointer"><input type="checkbox" name="agents[]" value="CryptoAgent" class="rounded border-gray-600 bg-gray-800 text-emerald-500"> ₿ Crypto Agent</label>
+                                <label class="flex items-center gap-2 py-0.5 text-sm text-gray-300 cursor-pointer"><input type="checkbox" name="agents[]" value="CouponAgent" class="rounded border-gray-600 bg-gray-800 text-emerald-500"> 🏷 Coupon Agent</label>
+                                <label class="flex items-center gap-2 py-0.5 text-sm text-gray-300 cursor-pointer"><input type="checkbox" name="agents[]" value="SocialAgent" class="rounded border-gray-600 bg-gray-800 text-emerald-500"> 🔥 Viral Agent</label>
+                                <label class="flex items-center gap-2 py-0.5 text-sm text-gray-300 cursor-pointer"><input type="checkbox" name="agents[]" value="DiscoveryAgent" class="rounded border-gray-600 bg-gray-800 text-emerald-500"> 🎬 Discovery Agent</label>
+                                <label class="flex items-center gap-2 py-0.5 text-sm text-gray-300 cursor-pointer"><input type="checkbox" name="agents[]" value="EarnAgent" class="rounded border-gray-600 bg-gray-800 text-emerald-500"> 💰 Earn Agent</label>
+                                <label class="flex items-center gap-2 py-0.5 text-sm text-gray-300 cursor-pointer"><input type="checkbox" name="agents[]" value="ToolsScraperAgent" class="rounded border-gray-600 bg-gray-800 text-emerald-500"> 🔧 Tools Scraper</label>
+                                <label class="flex items-center gap-2 py-0.5 text-sm text-gray-300 cursor-pointer"><input type="checkbox" name="agents[]" value="YouTubeTrendingAgent" class="rounded border-gray-600 bg-gray-800 text-emerald-500"> 🔴 YouTube Trending</label>
+                                <label class="flex items-center gap-2 py-0.5 text-sm text-gray-300 cursor-pointer"><input type="checkbox" name="agents[]" value="FacebookAgent" class="rounded border-gray-600 bg-gray-800 text-emerald-500"> 📘 Facebook Agent</label>
+                                <label class="flex items-center gap-2 py-0.5 text-sm text-gray-300 cursor-pointer"><input type="checkbox" name="agents[]" value="LinkedInAgent" class="rounded border-gray-600 bg-gray-800 text-emerald-500"> 💼 LinkedIn Agent</label>
+                                <label class="flex items-center gap-2 py-0.5 text-sm text-gray-300 cursor-pointer"><input type="checkbox" name="agents[]" value="TwitterTrendingAgent" class="rounded border-gray-600 bg-gray-800 text-emerald-500"> 🐦 Twitter Agent</label>
+                                <label class="flex items-center gap-2 py-0.5 text-sm text-gray-300 cursor-pointer"><input type="checkbox" name="agents[]" value="EmailAgent" class="rounded border-gray-600 bg-gray-800 text-emerald-500"> ✉️ Email Agent</label>
+                            </div>
+                            <button type="submit" class="w-full mt-3 px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-sm rounded-lg transition" onclick="return confirm('Run selected agents?')">▶ Start</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Stats Grid -->
+        <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-7 gap-4 mb-8">
+            <div class="bg-gray-900 rounded-xl border border-white/5 p-5">
+                <div class="text-2xl font-bold text-white">{{ total_posts or 0 }}</div>
+                <div class="text-sm text-gray-500 mt-1">Total Posts</div>
+            </div>
+            <div class="bg-gray-900 rounded-xl border border-white/5 p-5">
+                <div class="text-2xl font-bold text-emerald-400">{{ posts_today or 0 }}</div>
+                <div class="text-sm text-gray-500 mt-1">Today</div>
+            </div>
+            <div class="bg-gray-900 rounded-xl border border-white/5 p-5">
+                <div class="text-2xl font-bold text-white">{{ stats.total_blog_posts or 0 }}</div>
+                <div class="text-sm text-gray-500 mt-1">Blog Posts</div>
+            </div>
+            <div class="bg-gray-900 rounded-xl border border-white/5 p-5">
+                <div class="text-2xl font-bold text-indigo-400">{{ sub_count or 0 }}</div>
+                <div class="text-sm text-gray-500 mt-1">Subscribers</div>
+            </div>
+            <div class="bg-gray-900 rounded-xl border border-white/5 p-5">
+                <div class="text-2xl font-bold text-white">{{ stats.total_views or 0 }}</div>
+                <div class="text-sm text-gray-500 mt-1">Total Views</div>
+            </div>
+            <div class="bg-gray-900 rounded-xl border border-white/5 p-5">
+                <div class="text-2xl font-bold text-white">{{ source_count or 0 }}</div>
+                <div class="text-sm text-gray-500 mt-1">Sources</div>
+            </div>
+            <div class="bg-gray-900 rounded-xl border border-white/5 p-5">
+                <div class="text-2xl font-bold {{ 'text-green-400' if (stats.db_size_mb or 0) < 40 else 'text-yellow-400' if (stats.db_size_mb or 0) < 50 else 'text-red-400' }}">{{ "%.1f"|format(stats.db_size_mb or 0) }}MB</div>
+                <div class="text-sm text-gray-500 mt-1">DB Size</div>
+            </div>
+        </div>
+
+        <!-- ================================================================ -->
+        <!-- Agent Category Tabs — Each agent's posts with edit/delete/create  -->
+        <!-- ================================================================ -->
+        <div class="mb-8" x-data="{ activeTab: '{{ request.args.get('agent', 'all') }}' }">
+            <div class="flex items-center justify-between mb-4">
+                <h2 class="text-lg font-semibold">Posts by Agent / Category</h2>
+                <a href="/admin/posts/create" class="text-sm text-indigo-400 hover:underline">+ Create Post</a>
+            </div>
+
+            <!-- Agent Tabs -->
+            <div class="flex flex-wrap gap-1.5 mb-6 border-b border-white/5 pb-4">
+                {% set agent_tabs = [
+                    ('all', '📊', 'All', total_posts or 0),
+                    ('news', '📰', 'World News', categories.get('news', 0)),
+                    ('ai', '🤖', 'AI', categories.get('ai', 0)),
+                    ('crypto', '₿', 'Crypto', categories.get('crypto', 0)),
+                    ('cyber', '🛡', 'Security', categories.get('cyber', 0)),
+                    ('github', '⚡', 'GitHub', categories.get('github', 0)),
+                    ('video', '📺', 'Video', categories.get('video', 0)),
+                    ('social', '🔥', 'Viral', categories.get('social', 0)),
+                    ('entertainment', '🎬', 'Entertainment', categories.get('entertainment', 0)),
+                    ('deals', '🏷', 'Deals', categories.get('deals', 0)),
+                    ('earn', '💰', 'Earn', categories.get('earn', 0)),
+                ] %}
+                {% for tab_id, icon, label, count in agent_tabs %}
+                <button @click="activeTab='{{ tab_id }}'; window.location='?agent={{ tab_id }}'"
+                        :class="activeTab==='{{ tab_id }}' ? 'bg-indigo-500/20 text-indigo-300 border-indigo-500/30' : 'bg-white/5 text-gray-400 border-transparent hover:bg-white/10 hover:text-gray-200'"
+                        class="px-3 py-1.5 text-xs rounded-lg border transition flex items-center gap-1.5">
+                    <span>{{ icon }}</span> {{ label }}
+                    <span class="text-[10px] opacity-60">({{ count }})</span>
+                </button>
+                {% endfor %}
+            </div>
+
+            <!-- Posts Table for Selected Tab -->
+            <div class="bg-gray-900 rounded-xl border border-white/5 overflow-hidden">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-sm">
+                        <thead>
+                            <tr class="border-b border-white/5">
+                                <th class="text-left p-4 text-gray-500 font-medium w-8"><input type="checkbox" id="selectAllPosts" onclick="document.querySelectorAll('.post-cb').forEach(c=>c.checked=this.checked)"></th>
+                                <th class="text-left p-4 text-gray-500 font-medium">Title</th>
+                                <th class="text-left p-4 text-gray-500 font-medium">Category</th>
+                                <th class="text-left p-4 text-gray-500 font-medium">Source</th>
+                                <th class="text-left p-4 text-gray-500 font-medium">Views</th>
+                                <th class="text-left p-4 text-gray-500 font-medium">Date</th>
+                                <th class="text-left p-4 text-gray-500 font-medium">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-white/5">
+                            {% for post in filtered_posts %}
+                            <tr class="hover:bg-white/[0.02] transition">
+                                <td class="p-4"><input type="checkbox" name="post_ids" value="{{ post.id }}" class="post-cb"></td>
+                                <td class="p-4">
+                                    <a href="/admin/posts/edit/{{ post.id }}" class="font-medium text-white hover:text-indigo-400 transition line-clamp-1">{{ post.title }}</a>
+                                    <p class="text-xs text-gray-600 mt-0.5 truncate max-w-sm">{{ post.summary[:60] }}{% if post.summary|length > 60 %}...{% endif %}</p>
+                                </td>
+                                <td class="p-4">
+                                    <span class="text-xs px-2 py-0.5 rounded bg-white/5 text-gray-400">{{ post.category }}</span>
+                                </td>
+                                <td class="p-4 text-gray-400 text-xs">{{ post.source_name or '—' }}</td>
+                                <td class="p-4 text-gray-400">{{ post.view_count or 0 }}</td>
+                                <td class="p-4 text-gray-500 text-xs whitespace-nowrap">{{ post.published_at|timeago }}</td>
+                                <td class="p-4">
+                                    <div class="flex gap-2">
+                                        <a href="/admin/posts/edit/{{ post.id }}" class="text-indigo-400 hover:text-indigo-300 text-xs transition">Edit</a>
+                                        {% if post.content_url %}<a href="{{ post.content_url }}" target="_blank" class="text-gray-500 hover:text-gray-300 text-xs transition">View</a>{% endif %}
+                                        <form method="POST" action="/admin/posts/delete/{{ post.id }}" onsubmit="return confirm('Delete this post?')" class="inline">
+                                            <button type="submit" class="text-red-400 hover:text-red-300 text-xs transition">Del</button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% else %}
+                            <tr><td colspan="7" class="p-8 text-center text-gray-500">No posts in this category. <a href="/admin/posts/create" class="text-indigo-400 hover:underline">Create one manually</a>.</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                <!-- Bulk Actions -->
+                {% if filtered_posts %}
+                <div class="border-t border-white/5 p-4 flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                        <form method="POST" action="/admin/posts/bulk" id="bulkPostForm">
+                            <input type="hidden" name="redirect_to" value="/admin?agent={{ request.args.get('agent', 'all') }}">
+                            <div class="flex items-center gap-2">
+                                <select name="action" class="bg-gray-800 border border-white/10 rounded-lg px-3 py-1.5 text-sm text-gray-300">
+                                    <option value="">Bulk Actions...</option>
+                                    <option value="delete">🗑 Delete</option>
+                                    <option value="feature">⭐ Feature</option>
+                                    <option value="unfeature">✖ Unfeature</option>
+                                </select>
+                                <button type="submit" onclick="var cb=document.querySelectorAll('.post-cb:checked');if(!cb.length){alert('Select posts first');return false;}var f=document.getElementById('bulkPostForm');cb.forEach(function(c){var h=document.createElement('input');h.type='hidden';h.name='post_ids';h.value=c.value;f.appendChild(h);}); return confirm('Apply action to '+cb.length+' posts?')" class="bg-gray-800 hover:bg-gray-700 border border-white/10 rounded-lg px-3 py-1.5 text-sm text-gray-300 transition">Apply</button>
+                            </div>
+                        </form>
+                    </div>
+                    <span class="text-xs text-gray-600">Showing {{ filtered_posts|length }} posts</span>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <!-- Top Viewed -->
+            <div class="bg-gray-900 rounded-xl border border-white/5 p-5">
+                <h2 class="text-lg font-semibold mb-4">🔥 Top Viewed</h2>
+                <div class="space-y-3">
+                    {% for post in top_viewed %}
+                    <div class="flex items-center gap-3 text-sm py-2 border-b border-white/5 last:border-0">
+                        <span class="text-xs text-yellow-400 font-mono shrink-0">{{ post.view_count }}</span>
+                        <a href="/admin/posts/edit/{{ post.id }}" class="text-gray-300 truncate flex-1 hover:text-indigo-400 transition">{{ post.title }}</a>
+                    </div>
+                    {% endfor %}
+                    {% if not top_viewed %}
+                    <p class="text-gray-500 text-sm text-center py-2">No views yet</p>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Recent Blog Posts -->
+            <div class="bg-gray-900 rounded-xl border border-white/5 p-5">
+                <div class="flex justify-between items-center mb-4">
+                    <h2 class="text-lg font-semibold">Blog Posts</h2>
+                    <a href="/admin/blog/new" class="px-3 py-1 bg-indigo-500 hover:bg-indigo-600 text-white text-sm rounded-lg transition">+ New</a>
+                </div>
+                <div class="space-y-3">
+                    {% for post in recent_blogs %}
+                    <div class="flex items-center gap-3 text-sm py-2 border-b border-white/5 last:border-0">
+                        <span class="px-2 py-0.5 text-xs rounded {{ 'bg-green-500/20 text-green-300' if post.status == 'published' else 'bg-yellow-500/20 text-yellow-300' }}">{{ post.status }}</span>
+                        <a href="/admin/blog/edit/{{ post.id }}" class="text-gray-300 truncate flex-1 hover:text-indigo-400 transition">{{ post.title }}</a>
+                    </div>
+                    {% endfor %}
+                    {% if not recent_blogs %}
+                    <p class="text-gray-500 text-sm text-center py-4">No blog posts yet. <a href="/admin/blog/new" class="text-indigo-400 hover:underline">Create your first post →</a></p>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Tools Summary -->
+            <div class="bg-gray-900 rounded-xl border border-white/5 p-5">
+                <div class="flex justify-between items-center mb-4">
+                    <h2 class="text-lg font-semibold">🔧 Tools</h2>
+                    <a href="/admin/tools" class="text-sm text-indigo-400 hover:underline">Manage</a>
+                </div>
+                <div class="space-y-2">
+                    {% for cat_name, cat_count in tool_counts.items() %}
+                    <div class="flex justify-between text-sm py-1.5 border-b border-white/5 last:border-0">
+                        <span class="text-gray-300">{{ cat_name|title }}</span>
+                        <span class="text-gray-500">{{ cat_count }}</span>
+                    </div>
+                    {% endfor %}
+                    <div class="flex justify-between text-sm pt-2 font-medium">
+                        <span class="text-white">Total Active</span>
+                        <span class="text-indigo-400">{{ tool_counts.values()|sum }}</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Last Orchestrator Run -->
+        {% if stats.last_orchestrator_run %}
+        <div class="mt-6 text-sm text-gray-600">Last orchestrator run: {{ stats.last_orchestrator_run|formatdate('%Y-%m-%d %H:%M UTC') }}</div>
+        {% endif %}
+    </div>
+</body>
+</html>

@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Sources | Tech2Earn Admin</title><meta name="robots" content="noindex,nofollow"><script src="https://cdn.tailwindcss.com"></script><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"><style>body{font-family:'Inter',sans-serif}</style></head>
+<body class="bg-gray-950 text-gray-100 min-h-screen">
+<nav class="bg-gray-900 border-b border-white/5"><div class="max-w-7xl mx-auto px-4 flex items-center justify-between h-14"><div class="flex items-center gap-6"><a href="/admin" class="text-lg font-bold text-indigo-400">T2E Admin</a><a href="/admin" class="text-sm text-gray-400 hover:text-white">Dashboard</a><a href="/admin/posts" class="text-sm text-gray-400 hover:text-white">Posts</a><a href="/admin/blog" class="text-sm text-gray-400 hover:text-white">Blog</a><a href="/admin/email/subscribers" class="text-sm text-gray-400 hover:text-white">Email</a><a href="/admin/sources" class="text-sm text-white font-medium">Sources</a><a href="/admin/logs" class="text-sm text-gray-400 hover:text-white">Logs</a></div><div class="flex items-center gap-4"><a href="/" class="text-sm text-gray-500 hover:text-white" target="_blank">View Site ↗</a><a href="/admin/logout" class="text-sm text-red-400 hover:text-red-300">Logout</a></div></div></nav>
+{% with messages = get_flashed_messages(with_categories=true) %}{% if messages %}<div class="max-w-7xl mx-auto px-4 mt-4">{% for cat, msg in messages %}<div class="px-4 py-3 rounded-lg mb-2 bg-green-500/20 text-green-300 border border-white/5 text-sm">{{ msg }}</div>{% endfor %}</div>{% endif %}{% endwith %}
+<div class="max-w-7xl mx-auto px-4 py-8">
+    <h1 class="text-2xl font-bold mb-6">Content Sources</h1>
+    <!-- Add Source -->
+    <form method="POST" action="/admin/sources/add" class="bg-gray-900 rounded-xl border border-white/5 p-5 mb-6 flex flex-wrap gap-3 items-end">
+        <div><label class="text-xs text-gray-500 block mb-1">Name</label><input name="name" required class="px-3 py-2 rounded-lg bg-gray-800 border border-white/10 text-white text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none" placeholder="TechCrunch"></div>
+        <div class="flex-1"><label class="text-xs text-gray-500 block mb-1">URL</label><input name="url" required class="w-full px-3 py-2 rounded-lg bg-gray-800 border border-white/10 text-white text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none" placeholder="https://..."></div>
+        <div><label class="text-xs text-gray-500 block mb-1">Type</label><select name="source_type" class="px-3 py-2 rounded-lg bg-gray-800 border border-white/10 text-white text-sm"><option value="rss">RSS</option><option value="reddit">Reddit</option><option value="youtube">YouTube</option><option value="api">API</option><option value="scrape">Scrape</option></select></div>
+        <div><label class="text-xs text-gray-500 block mb-1">Category</label><select name="category" class="px-3 py-2 rounded-lg bg-gray-800 border border-white/10 text-white text-sm"><option value="ai">AI</option><option value="crypto">Crypto</option><option value="cyber">Cyber</option><option value="entertainment">Entertainment</option><option value="github">GitHub</option></select></div>
+        <button type="submit" class="px-4 py-2 bg-indigo-500 hover:bg-indigo-600 text-white text-sm rounded-lg transition">Add Source</button>
+    </form>
+    <!-- Sources List -->
+    <div class="bg-gray-900 rounded-xl border border-white/5 overflow-hidden">
+        <table class="w-full text-sm">
+            <thead><tr class="border-b border-white/5 text-gray-500 text-xs uppercase"><th class="px-4 py-3 text-left">Name</th><th class="px-4 py-3 text-left">URL</th><th class="px-4 py-3">Type</th><th class="px-4 py-3">Category</th><th class="px-4 py-3">Status</th><th class="px-4 py-3">Actions</th></tr></thead>
+            <tbody>
+                {% for source in sources %}
+                <tr class="border-b border-white/5 hover:bg-white/5">
+                    <td class="px-4 py-3 text-gray-200">{{ source.name }}</td>
+                    <td class="px-4 py-3 text-gray-500 truncate max-w-xs">{{ source.url }}</td>
+                    <td class="px-4 py-3 text-center"><span class="px-2 py-0.5 text-xs rounded bg-gray-800">{{ source.source_type }}</span></td>
+                    <td class="px-4 py-3 text-center text-gray-400">{{ source.category }}</td>
+                    <td class="px-4 py-3 text-center"><span class="w-2 h-2 rounded-full inline-block {{ 'bg-green-400' if source.is_active else 'bg-red-400' }}"></span></td>
+                    <td class="px-4 py-3 text-center"><form method="POST" action="/admin/sources/delete/{{ source.id }}" onsubmit="return confirm('Delete?')"><button class="text-xs text-gray-500 hover:text-red-400">🗑</button></form></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+</body></html>
